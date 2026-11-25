@@ -751,13 +751,15 @@ extension LocalUsageProvider {
         var ttl: Double
         var inferred: Bool
         var toolPending: Bool
+        /// Where the session was started (`cli`, `claude-vscode`, `orca`, …).
+        var entrypoint: String?
         var prefix: Int {
             usage.cacheReadTokens + usage.cacheCreationFiveMinuteTokens + usage.cacheCreationOneHourTokens
         }
         var expiry: Date { start.addingTimeInterval(ttl) }
 
         init(session: String, agent: String?, project: String, slug: String, start: Date,
-             usage: UsageRecord, ttl: Double, inferred: Bool, toolPending: Bool) {
+             usage: UsageRecord, ttl: Double, inferred: Bool, toolPending: Bool, entrypoint: String? = nil) {
             self.session = session
             self.agent = agent
             self.project = project
@@ -767,12 +769,13 @@ extension LocalUsageProvider {
             self.ttl = ttl
             self.inferred = inferred
             self.toolPending = toolPending
+            self.entrypoint = entrypoint
         }
 
         // Short keys keep the checkpoint small; usage is stored flat.
         private enum CodingKeys: String, CodingKey {
             case session = "s", agent = "a", project = "p", slug = "l", start = "t", ttl = "ttl"
-            case inferred = "inf", toolPending = "tp"
+            case inferred = "inf", toolPending = "tp", entrypoint = "e"
             case date = "d", model = "m", input = "i", five = "w5", hour = "w1", read = "r", output = "o"
         }
 
@@ -786,6 +789,7 @@ extension LocalUsageProvider {
             ttl = try c.decode(Double.self, forKey: .ttl)
             inferred = try c.decodeIfPresent(Bool.self, forKey: .inferred) ?? false
             toolPending = try c.decodeIfPresent(Bool.self, forKey: .toolPending) ?? false
+            entrypoint = try c.decodeIfPresent(String.self, forKey: .entrypoint)
             let input = try c.decodeIfPresent(Int.self, forKey: .input) ?? 0
             let five = try c.decodeIfPresent(Int.self, forKey: .five) ?? 0
             let hour = try c.decodeIfPresent(Int.self, forKey: .hour) ?? 0
@@ -808,6 +812,7 @@ extension LocalUsageProvider {
             try c.encode(ttl, forKey: .ttl)
             if inferred { try c.encode(true, forKey: .inferred) }
             if toolPending { try c.encode(true, forKey: .toolPending) }
+            try c.encodeIfPresent(entrypoint, forKey: .entrypoint)
             try c.encode(usage.date, forKey: .date)
             try c.encodeIfPresent(usage.model, forKey: .model)
             try c.encode(usage.inputTokens, forKey: .input)
@@ -858,7 +863,7 @@ extension LocalUsageProvider {
             let input_tokens, cache_read_input_tokens, cache_creation_input_tokens, output_tokens: Int?
             let cache_creation: Writes?
         }
-        let type, timestamp, sessionId, requestId, cwd, slug, agentId, promptCacheRequested: String?
+        let type, timestamp, sessionId, requestId, cwd, slug, agentId, promptCacheRequested, entrypoint: String?
         let isSidechain: Bool?
         let message: Message?
     }
@@ -918,7 +923,8 @@ extension LocalUsageProvider {
                         slug: row.slug ?? existing?.slug ?? String(session.prefix(8)),
                         start: start, usage: record, ttl: effectiveTTL,
                         inferred: ttl == nil && (existing?.inferred ?? true),
-                        toolPending: blocks.contains { $0.type == "tool_use" })
+                        toolPending: blocks.contains { $0.type == "tool_use" },
+                        entrypoint: row.entrypoint ?? existing?.entrypoint)
                     file.lastID = id
                 }
                 if let offset {

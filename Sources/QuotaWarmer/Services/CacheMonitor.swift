@@ -10,6 +10,8 @@ struct LiveCacheRow: Identifiable, Equatable {
     let ttl: Double
     let inferredTTL: Bool
     let toolPending: Bool
+    /// Where the session was started (`cli`, `claude-vscode`, `orca`, …), when logged.
+    let entrypoint: String?
     let expiry: Date
     let prefixTokens: Int
     /// API-equivalent cost of writing the prefix again once it expires.
@@ -71,7 +73,7 @@ actor CacheScanner {
                     project: last.project, slug: last.slug,
                     side: last.agent == nil ? .main : .subagent,
                     ttl: last.ttl, inferredTTL: last.inferred, toolPending: last.toolPending,
-                    expiry: last.expiry, prefixTokens: last.prefix,
+                    entrypoint: last.entrypoint, expiry: last.expiry, prefixTokens: last.prefix,
                     rewriteCost: provider.rewriteCost(last)))
             }
         }

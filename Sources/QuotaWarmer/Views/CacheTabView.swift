@@ -1,3 +1,4 @@
+import AppKit
 import Charts
 import SwiftUI
 
@@ -392,7 +393,9 @@ private struct LiveRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                SessionSourceIcon(entrypoint: row.entrypoint)
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
                 Text(verbatim: "\(row.project) · \(row.slug)")
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(DS.C.text)
@@ -434,6 +437,71 @@ private struct LiveRow: View {
         let total = max(Int(seconds), 0)
         let h = total / 3600, m = (total % 3600) / 60, s = total % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
+    }
+}
+
+/// Where a session was started, from the transcript's `entrypoint`: the
+/// installed app's own icon when there is one, otherwise an SF Symbol.
+private struct SessionSourceIcon: View {
+    let entrypoint: String?
+
+    private static var appIcons: [String: NSImage] = [:]
+
+    /// Candidate apps per entrypoint, first installed one wins. The VS Code
+    /// extension also runs in Cursor, and the log does not say which.
+    private static let apps: [String: [String]] = [
+        "claude-vscode": ["com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"],
+        "orca": ["com.stablyai.orca"],
+        "claude-desktop": ["com.anthropic.claudefordesktop"],
+    ]
+
+    private var label: String {
+        switch entrypoint {
+        case "cli": return String(localized: "Terminal (CLI)")
+        case "claude-vscode": return String(localized: "VS Code extension")
+        case "orca": return "Orca"
+        case "claude-desktop": return String(localized: "Claude desktop app")
+        case let value? where value.hasPrefix("sdk"): return String(localized: "Agent SDK (\(value))")
+        case let value?: return value
+        case nil: return String(localized: "Unknown source")
+        }
+    }
+
+    private var symbol: String {
+        switch entrypoint {
+        case "cli": return "terminal"
+        case let value? where value.hasPrefix("sdk"): return "shippingbox"
+        default: return "questionmark.circle"
+        }
+    }
+
+    private static func appIcon(for entrypoint: String?) -> NSImage? {
+        guard let entrypoint, let ids = apps[entrypoint] else { return nil }
+        if let cached = appIcons[entrypoint] { return cached }
+        for id in ids {
+            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                let icon = NSWorkspace.shared.icon(forFile: url.path)
+                appIcons[entrypoint] = icon
+                return icon
+            }
+        }
+        return nil
+    }
+
+    var body: some View {
+        Group {
+            if let icon = Self.appIcon(for: entrypoint) {
+                Image(nsImage: icon).resizable().interpolation(.high)
+            } else {
+                Image(systemName: symbol)
+                    .resizable().scaledToFit()
+                    .foregroundStyle(DS.C.textSub)
+                    .padding(1)
+            }
+        }
+        .frame(width: 14, height: 14)
+        .help(label)
+        .accessibilityLabel(label)
     }
 }
 
