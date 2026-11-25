@@ -347,7 +347,7 @@ final class QuotaPollingCoordinator {
         for state in states {
             state.isFetchingTokenUsage = true
             state.tokenLogKey = groupKey
-            state.tokenLogSharedWith = members.filter { $0.storageKey != state.tool.storageKey }.map(\.shortName)
+            state.tokenLogSharedKeys = members.filter { $0.storageKey != state.tool.storageKey }.map(\.storageKey)
         }
         // The scan walks the CLI JSONL logs synchronously; keep it off the main
         // actor so the menu-bar panel never freezes (which also kept it from

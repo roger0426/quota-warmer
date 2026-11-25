@@ -100,6 +100,9 @@ final class AccountsCoordinator {
         host.accounts[index].name = trimmed
         ProviderAccount.save(host.accounts)
         host.toolStates[tool]?.tool = host.accounts[index].providerID
+        // status.json (statusline, widget) carries the name too; rewrite it now
+        // instead of waiting for the next successful quota check.
+        host.quota.exportStatus()
     }
 
     /// Stops watching an account and forgets its settings. The CLI home

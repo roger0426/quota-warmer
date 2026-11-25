@@ -52,9 +52,11 @@ final class ToolState: ObservableObject {
     /// data, so totals across accounts count each key once. Nil until the
     /// first scan.
     @Published var tokenLogKey: String?
-    /// Other accounts whose CLI writes to the same log folder: their tokens
-    /// are mixed into this account's data and cannot be told apart.
-    @Published var tokenLogSharedWith: [String] = []
+    /// Storage keys of other accounts whose CLI writes to the same log folder:
+    /// their tokens are mixed into this account's data and cannot be told
+    /// apart. Keys, not names, so a rename shows at once; views resolve them
+    /// with `AppState.sharedLogNames(for:)`.
+    @Published var tokenLogSharedKeys: [String] = []
     @Published var sourceHealth: SourceHealth = .unknown
     /// The last fetch found Claude's access token expired; only the CLI can
     /// refresh it. Cleared by the next successful fetch.

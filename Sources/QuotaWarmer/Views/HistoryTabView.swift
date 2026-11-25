@@ -41,7 +41,7 @@ struct HistoryTabView: View {
                 tool: tool,
                 samples: samplesByKey[tool.storageKey] ?? [],
                 tokens: firstForLog ? state.tokenUsageSummary : nil,
-                tokenLogSharedWith: state.tokenLogSharedWith,
+                tokenLogSharedWith: appState.sharedLogNames(for: tool),
                 isMonitored: state.isMonitored,
                 isFetchingTokens: state.isFetchingTokenUsage
             )

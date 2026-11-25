@@ -141,6 +141,13 @@ final class AppState: ObservableObject, CoordinatorHost {
     /// they were added.
     var providers: [ProviderID] { Self.orderedProviders(accounts: accounts, hiddenDefaults: hiddenDefaults) }
 
+    /// Current names of the other accounts that share `tool`'s log folder.
+    /// Resolved on every call, so a renamed account never shows its old name.
+    func sharedLogNames(for tool: ProviderID) -> [String] {
+        let keys = state(for: tool).tokenLogSharedKeys
+        return providers.filter { keys.contains($0.storageKey) }.map(\.shortName)
+    }
+
     static func orderedProviders(accounts: [ProviderAccount], hiddenDefaults: Set<ToolID> = []) -> [ProviderID] {
         ToolID.allCases.flatMap { kind in
             (hiddenDefaults.contains(kind) ? [] : [ProviderID.default(kind)])

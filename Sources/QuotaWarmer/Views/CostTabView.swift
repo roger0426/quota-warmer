@@ -63,9 +63,10 @@ struct CostTabView: View {
         var seen = Set<String>()
         return selectedProviders.compactMap { tool in
             let state = appState.state(for: tool)
-            guard !state.tokenLogSharedWith.isEmpty,
+            let shared = appState.sharedLogNames(for: tool)
+            guard !shared.isEmpty,
                   seen.insert(state.tokenLogKey ?? tool.storageKey).inserted else { return nil }
-            return ([tool.shortName] + state.tokenLogSharedWith).formatted(.list(type: .and))
+            return ([tool.shortName] + shared).formatted(.list(type: .and))
         }
     }
 
@@ -74,7 +75,7 @@ struct CostTabView: View {
     /// its log folder.
     private var weeklyTool: ProviderID? {
         guard selectedKind != nil, selectedProviders.count == 1, let tool = selectedProviders.first,
-              appState.state(for: tool).tokenLogSharedWith.isEmpty else { return nil }
+              appState.state(for: tool).tokenLogSharedKeys.isEmpty else { return nil }
         return tool
     }
 
