@@ -30,6 +30,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history: the build number is the commit count.
+          fetch-depth: 0
+
+      - name: Set build number
+        # CFBundleVersion = commits reachable from HEAD, so every build of a
+        # later commit is newer (macOS uses it to replace a cached widget).
+        run: echo "BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.3.app
@@ -64,6 +72,7 @@ jobs:
             -derivedDataPath /tmp/QuotaWarmerCIDerivedData \
             -destination "generic/platform=macOS" \
             CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
             build
 
       - name: Build Release
@@ -75,6 +84,7 @@ jobs:
             -derivedDataPath /tmp/QuotaWarmerCIReleaseDerivedData \
             -destination "generic/platform=macOS" \
             CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
             build
 
       - name: Package ad-hoc signed app
@@ -84,6 +94,10 @@ jobs:
           set -euo pipefail
           APP_PATH=$(find /tmp/QuotaWarmerCIReleaseDerivedData -name "${APP_NAME}.app" -maxdepth 8 | head -1)
           test -d "${APP_PATH}"
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "${APP_PATH}/Contents/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "${APP_PATH}/Contents/Info.plist")
+          echo "Packaging ${APP_NAME} ${VERSION} (${BUILD})"
+          test "${BUILD}" = "${BUILD_NUMBER}"
           # Inside out, never --deep: a deep re-sign would drop the widget's
           # sandbox entitlements, and macOS does not load an unsandboxed widget.
           APPEX="${APP_PATH}/Contents/PlugIns/QuotaWarmerWidget.appex"
