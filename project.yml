@@ -22,8 +22,8 @@ targets:
         CFBundleDisplayName: QuotaWarmer
         CFBundleName: QuotaWarmer
         CFBundleIdentifier: io.github.roger0426.quotawarmer
-        CFBundleShortVersionString: "1.4.4"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
         CFBundleLocalizations:
           - en
           - tr
@@ -67,8 +67,8 @@ targets:
       properties:
         CFBundleDisplayName: QuotaWarmer
         CFBundleName: QuotaWarmerWidget
-        CFBundleShortVersionString: "1.4.4"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "2.0.0"
+        CFBundleVersion: "2"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

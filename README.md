@@ -1,6 +1,6 @@
 # QuotaWarmer (hardened fork)
 
-> **This is a personal fork of [bcanozgur/quota-warmer](https://github.com/bcanozgur/quota-warmer)**, based on upstream v1.4.4 (`df8dfee`). It narrows what the app can reach and what it keeps on disk; see [How this fork differs](#how-this-fork-differs-from-upstream) and read [Risks](#risks-read-before-installing) before installing. It is currently shared with a few friends for testing; there are no releases, Homebrew cask or update checks. Problems go to [this fork's issues](https://github.com/roger0426/quota-warmer/issues), not upstream.
+> **This is a personal fork of [bcanozgur/quota-warmer](https://github.com/bcanozgur/quota-warmer)**, based on upstream v1.4.4 (`df8dfee`); fork versions start at 2.0.0 so they are not mistaken for upstream releases. It narrows what the app can reach and what it keeps on disk; see [How this fork differs](#how-this-fork-differs-from-upstream) and read [Risks](#risks-read-before-installing) before installing. It is currently shared with a few friends for testing; there are no releases, Homebrew cask or update checks. Problems go to [this fork's issues](https://github.com/roger0426/quota-warmer/issues), not upstream.
 
 QuotaWarmer is a compact macOS menu bar app that manages your Claude Code and Codex CLI capacity — it keeps your own rolling quota windows in view and, when you ask it to, ready to use the moment they reset.
 
