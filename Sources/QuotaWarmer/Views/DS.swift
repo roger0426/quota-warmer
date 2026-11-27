@@ -176,6 +176,8 @@ enum DS {
     static let totalWidth:   CGFloat = contentWidth
     /// Tab bar along the top edge of the panel (Overview, History, Settings).
     static let tabBarHeight: CGFloat = 40
+    /// Hairline under the tab bar; part of the panel's chrome height.
+    static let tabDividerHeight: CGFloat = 0.5
     // The overview reports its natural height and scrolls once the panel
     // reaches the screen-height cap. Other tabs use this height as a floor.
     static let totalHeight: CGFloat = 462

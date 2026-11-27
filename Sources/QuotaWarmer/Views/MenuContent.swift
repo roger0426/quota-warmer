@@ -45,7 +45,10 @@ struct MenuContent: View {
     private var panelHeight: CGFloat {
         let overview = appState.selectedTab == .main && !appState.showWelcomeGuide
         let measured = appState.panelContentHeight
-        return AppState.panelHeight(forMeasured: measured > 0 ? measured + DS.tabBarHeight : 0,
+        // Count the divider too and round up: a panel even 0.5 pt short of
+        // the content makes the overview's ScrollView show its scroller.
+        let chrome = DS.tabBarHeight + DS.tabDividerHeight
+        return AppState.panelHeight(forMeasured: measured > 0 ? (measured + chrome).rounded(.up) : 0,
                                     fitsContent: overview)
     }
 
@@ -73,7 +76,7 @@ struct MenuContent: View {
             tabBar
             Rectangle()
                 .fill(DS.C.border)
-                .frame(height: 0.5)
+                .frame(height: DS.tabDividerHeight)
             mainContent
                 .frame(maxHeight: .infinity)
         }
