@@ -45,7 +45,7 @@ struct AccountsSection: View {
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(DS.C.text)
             Spacer()
-            ForEach(ToolID.allCases) { kind in
+            ForEach(ToolID.allCases.filter(\.supportsExtraAccounts)) { kind in
                 SmallButton(title: LocalizedStringKey(kind.shortName), systemImage: "plus") { startAdding(kind) }
             }
         }
@@ -73,7 +73,7 @@ struct AccountsSection: View {
                     SmallButton(title: "Choose…", systemImage: nil) { chooseFolder() }
                 }
             }
-            Text("The \(kind == .claude ? "CLAUDE_CONFIG_DIR" : "CODEX_HOME") this account's CLI uses. A new folder is created; pick an existing one if you already sign in there.")
+            Text("The \(ProviderID(kind: kind).homeEnvironmentVariable) this account's CLI uses. A new folder is created; pick an existing one if you already sign in there.")
                 .font(.system(size: 9.5))
                 .foregroundStyle(DS.C.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -167,7 +167,7 @@ private struct DefaultAccountRow: View {
                     Text(kind.shortName)
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(DS.C.text)
-                    Text(kind == .claude ? "~/.claude · default" : "~/.codex · default")
+                    Text("\(kind.defaultHomeLabel) · default")
                         .font(.system(size: 9.5))
                         .foregroundStyle(DS.C.textMuted)
                 }
@@ -414,7 +414,7 @@ private struct AccountRow: View {
                     copied = true
                     Task { try? await Task.sleep(nanoseconds: 1_500_000_000); copied = false }
                 }
-                .help("Copies a shell alias that runs \(tool.kind == .claude ? "claude" : "codex") as this account:\n\(AccountLogin.cliAlias(for: tool))")
+                .help("Copies a shell alias that runs \(tool.kind.cliName) as this account:\n\(AccountLogin.cliAlias(for: tool))")
                 Spacer()
                 if renaming {
                     SmallButton(title: "Save", systemImage: nil) { commitRename() }
@@ -495,7 +495,7 @@ private struct AccountGlyph: View {
 enum AccountLogin {
     /// `alias claude-work="CLAUDE_CONFIG_DIR='…' claude"` for everyday use.
     static func cliAlias(for tool: ProviderID) -> String {
-        let cli = tool.kind == .claude ? "claude" : "codex"
+        let cli = tool.kind.cliName
         let slug = ProviderAccount.slugified(tool.name)
         let name = "\(cli)-\(slug.isEmpty ? tool.accountID : slug)"
         guard let home = tool.home else { return cli }

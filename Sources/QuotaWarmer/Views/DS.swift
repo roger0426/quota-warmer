@@ -120,7 +120,11 @@ enum DS {
         static func accent(_ tool: ProviderID) -> Color { accent(tool.kind) }
 
         static func accent(_ tool: ToolID) -> Color {
-            tool == .claude ? claudeAccent : codexAccent
+            switch tool {
+            case .claude: return claudeAccent
+            case .codex: return codexAccent
+            case .antigravity: return antigravityAccent
+            }
         }
         /// Busy hours used by both Claude and Codex: between the two accents.
         static let bothAccent = Color(light: 0xC2408A, dark: 0xC583AB)
@@ -129,13 +133,19 @@ enum DS {
         /// orange, Codex blue — so a series is recognisable at a glance and
         /// never reads as a usage level.
         static func history(_ tool: ToolID) -> Color {
-            tool == .claude ? claudeAccent : historyCodex
+            switch tool {
+            case .claude: return claudeAccent
+            case .codex: return historyCodex
+            case .antigravity: return antigravityAccent
+            }
         }
         /// History busy hours shared by both tools: between orange and blue.
         static let historyBoth = Color(light: 0x8B5CC7, dark: 0x8E72C4)
         private static let historyCodex = Color(light: 0x2C84DB, dark: 0x4A86CC)
         private static let claudeAccent = Color(light: 0xBA4F0B, dark: 0xD48554)   // Anthropic orange
         private static let codexAccent  = Color(light: 0x613DE6, dark: 0x9C8EDB)   // OpenAI indigo
+        /// Teal, not blue: History already draws Codex in blue.
+        private static let antigravityAccent = Color(light: 0x0B7285, dark: 0x5FB8C6)
     }
 
     // MARK: - Spacing

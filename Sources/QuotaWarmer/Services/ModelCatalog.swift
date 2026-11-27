@@ -220,11 +220,15 @@ struct ModelCatalog: Codable, Equatable {
 final class ModelCatalogStore: @unchecked Sendable {
     static let claude = ModelCatalogStore(tool: .claude)
     static let codex = ModelCatalogStore(tool: .codex)
+    /// No bundled catalog: warm-ups use `ToolID.defaultWarmupModel` (or the
+    /// account's custom model), and Antigravity has no priced log to read.
+    static let antigravity = ModelCatalogStore(tool: .antigravity)
 
     static func shared(for tool: ToolID) -> ModelCatalogStore {
         switch tool {
         case .claude: return claude
         case .codex:  return codex
+        case .antigravity: return antigravity
         }
     }
 

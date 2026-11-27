@@ -13,7 +13,7 @@ struct AccountsHistoryRegression {
     static func main() async {
         DebugLevel.current = .off
         // Price from the repo's catalog files, never the network or a user cache.
-        for tool in ToolID.allCases {
+        for tool in ToolID.allCases.filter(\.hasModelCatalog) {
             let store = ModelCatalogStore.shared(for: tool)
             store.remoteRefreshEnabled = false
             let path = "Sources/QuotaWarmer/Resources/\(ModelCatalogStore.resourceName(for: tool)).json"

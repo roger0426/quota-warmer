@@ -8,7 +8,7 @@ struct QuotaExtractorRegression {
         DebugLevel.current = .off
         // Price every test from the repo's catalog files (the same files the app
         // bundles and fetches), never the network or a user cache.
-        for tool in ToolID.allCases {
+        for tool in ToolID.allCases.filter(\.hasModelCatalog) {
             let store = ModelCatalogStore.shared(for: tool)
             store.remoteRefreshEnabled = false
             require(store.adopt(repoCatalog(tool), source: "repo"), "Repo \(tool) catalog should install into the shared store")
@@ -1695,7 +1695,7 @@ access_token=private-value
         for (raw, id) in expectations {
             require(catalog.model(for: raw)?.id == id, "Claude catalog should resolve \(raw) to \(id ?? "nil")")
         }
-        for tool in ToolID.allCases {
+        for tool in ToolID.allCases.filter(\.hasModelCatalog) {
             let repo = repoCatalog(tool)
             require(
                 repo.warmup.models.first == tool.defaultWarmupModel
@@ -1722,7 +1722,7 @@ access_token=private-value
                 object["models"] = models
             })
         ]
-        for tool in ToolID.allCases {
+        for tool in ToolID.allCases.filter(\.hasModelCatalog) {
             for (label, transform) in rejected {
                 require(
                     (try? ModelCatalog.decode(catalogData(tool, transform))) == nil,
@@ -1863,7 +1863,7 @@ access_token=private-value
             WarmupResult(date: Date(), command: tool.warmupCommand(model: model), output: "Hello!")
         }
 
-        for tool in ToolID.allCases {
+        for tool in ToolID.allCases.filter(\.hasModelCatalog) {
             let fallback = tool.defaultWarmupModel
             // A retired first model moves on to the next and is remembered.
             let store = isolatedCatalogStore(tool, catalog(tool, revision: 2, warmupModels: ["retired-model", fallback]))

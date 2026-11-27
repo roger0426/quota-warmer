@@ -73,7 +73,7 @@ struct OnboardingView: View {
     private func cliRow(_ tool: ToolID) -> some View {
         let found = cliStatus[tool] ?? false
         return HStack(spacing: DS.Space.sm) {
-            Image(tool == .claude ? "ClaudeCode" : "Codex")
+            Image(tool.glyphAssetName)
                 .resizable().scaledToFit().frame(width: 16, height: 16)
                 .accessibilityHidden(true)
             Text(tool.shortName)
@@ -119,6 +119,7 @@ struct OnboardingView: View {
         let urls: [ToolID: String] = [
             .claude: "https://docs.anthropic.com/en/docs/claude-code",
             .codex:  "https://github.com/openai/codex"
+            // No page for Antigravity: its host isn't on the egress allow-list.
         ]
         if let str = urls[tool], let url = URL(string: str) {
             NSWorkspace.shared.open(url)

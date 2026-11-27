@@ -139,8 +139,17 @@ final class ToolState: ObservableObject {
             UserDefaults.standard.set(migrated.rawValue, forKey: key)
             return migrated
         }
-        UserDefaults.standard.set(ToolMode.monitor.rawValue, forKey: key)
-        return .monitor
+        // Antigravity is newer than most installs: watch it only where agy is
+        // installed, so everyone else doesn't get a "CLI not found" row.
+        let initial: ToolMode = tool.kind == .antigravity && !Self.antigravityInstalled ? .off : .monitor
+        UserDefaults.standard.set(initial.rawValue, forKey: key)
+        return initial
+    }
+
+    private static var antigravityInstalled: Bool {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return ["\(home)/.local/bin/agy", "/opt/homebrew/bin/agy", "/usr/local/bin/agy"]
+            .contains { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     var freshness: QuotaFreshness {

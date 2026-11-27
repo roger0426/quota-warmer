@@ -75,7 +75,7 @@ class WarmupRunner {
 
     func warmup(_ provider: ProviderID) async throws -> WarmupResult {
         let tool = provider.kind
-        let cliName = tool == .claude ? "claude" : "codex"
+        let cliName = tool.cliName
         guard let cliURL = await resolveCLI(named: cliName) else {
             throw WarmupError.cliNotFound(cliName)
         }
@@ -196,9 +196,12 @@ class WarmupRunner {
     /// - Codex 0.156: "The 'X' model is not supported when using Codex with a
     ///   ChatGPT account." Its "Model metadata for `X` not found" warning alone
     ///   is not a failure either.
+    /// - agy 1.5.11: "invalid model selection (--model "X" …): model X is not
+    ///   recognized as a known model or custom model in settings".
     static func isInvalidModelFailure(_ output: String) -> Bool {
         let text = output.lowercased()
         return text.contains("issue with the selected model")
+            || text.contains("not recognized as a known model")
             || text.contains("may not exist or you may not have access")
             || text.contains("model is not supported when using codex")
             || text.contains("model_not_found")
@@ -226,9 +229,13 @@ class WarmupRunner {
             return sanitizedFailureDetail(output)
         }
         var parts: [String] = []
-        if let message = object["result"] as? String,
-           !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            parts.append(sanitizedFailureDetail(message, limit: 400))
+        // Claude puts the error in `result`, agy in `error`.
+        for key in ["result", "error"] {
+            if let message = object[key] as? String,
+               !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                parts.append(sanitizedFailureDetail(message, limit: 400))
+                break
+            }
         }
         if let status = object["api_error_status"], !(status is NSNull) {
             parts.append("api_error_status=\(status)")
@@ -244,7 +251,9 @@ class WarmupRunner {
     /// number after Codex's "tokens used" line.
     static func warmupTokens(in output: String) -> Int? {
         if let usage = claudeJSONResult(in: output)?["usage"] as? [String: Any] {
-            let keys = ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"]
+            // Claude's keys, plus agy's `cache_read_tokens` and `thinking_tokens`.
+            let keys = ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens",
+                        "cache_read_tokens", "thinking_tokens"]
             let total = keys.reduce(0) { $0 + ((usage[$1] as? NSNumber)?.intValue ?? 0) }
             return total > 0 ? total : nil
         }
@@ -254,10 +263,31 @@ class WarmupRunner {
         return Int(output[range].replacingOccurrences(of: ",", with: ""))
     }
 
-    /// What the warm-up log shows: Claude's reply text instead of the raw JSON
-    /// result; any other output unchanged.
+    /// What the warm-up log shows: the reply text (Claude's `result`, agy's
+    /// `response`) instead of the raw JSON result; any other output unchanged.
     static func displayOutput(_ output: String) -> String {
-        (claudeJSONResult(in: output)?["result"] as? String) ?? output
+        let object = claudeJSONResult(in: output)
+        return (object?["result"] as? String) ?? (object?["response"] as? String) ?? output
+    }
+
+    /// Output of `agy -p /usage` (`ToolID.antigravityUsageArguments`). Runs in
+    /// an empty folder; throws when agy is missing or exits non-zero.
+    func antigravityUsageOutput() async throws -> String {
+        guard let cliURL = await resolveCLI(named: ToolID.antigravity.cliName) else {
+            throw WarmupError.cliNotFound(ToolID.antigravity.cliName)
+        }
+        let workspace = FileManager.default.temporaryDirectory.appendingPathComponent("QuotaWarmerAntigravityUsage", isDirectory: true)
+        try? FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+        let result = await runCLI(
+            ToolID.antigravityUsageArguments,
+            pathPrefix: cliURL.deletingLastPathComponent().path,
+            currentDirectoryURL: workspace,
+            timeout: 40
+        )
+        guard result.exitCode == 0 else {
+            throw WarmupError.exitCode(result.exitCode, Self.failureDetail(result.output))
+        }
+        return result.output
     }
 
     /// The model named by `--model` in a warm-up command line.
@@ -418,14 +448,13 @@ class WarmupRunner {
     }
 
     func cliMissing(_ tool: ToolID) async -> Bool {
-        let name = tool == .claude ? "claude" : "codex"
-        return await resolveCLI(named: name) == nil
+        await resolveCLI(named: tool.cliName) == nil
     }
 
     /// Resolved CLI path plus `--version` output (nil when the CLI is missing).
     /// Used by the welcome guide; shares `resolveCLI` with warm-ups.
     func cliInfo(_ tool: ToolID) async -> (path: String, version: String?)? {
-        let name = tool == .claude ? "claude" : "codex"
+        let name = tool.cliName
         guard let url = await resolveCLI(named: name) else { return nil }
         let result = await runCLI(
             [name, "--version"],

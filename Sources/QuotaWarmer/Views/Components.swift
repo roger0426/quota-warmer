@@ -312,6 +312,8 @@ enum ToolStatusCopy {
             return String(localized: "Claude needs reconnecting. Run claude auth login in Terminal, then Refresh.")
         case .codex:
             return String(localized: "Codex needs reconnecting. Sign in again, then Refresh.")
+        case .antigravity:
+            return String(localized: "Antigravity needs signing in. Run agy in Terminal, then Refresh.")
         }
     }
 

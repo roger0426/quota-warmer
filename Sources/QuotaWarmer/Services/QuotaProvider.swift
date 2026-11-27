@@ -15,6 +15,7 @@ extension QuotaProviding {
 final class QuotaProvider: QuotaProviding {
     private let credentialStore = CredentialStore()
     private let session: URLSession
+    private let runner = WarmupRunner()
 
     init(session: URLSession = .shared) {
         self.session = session
@@ -24,7 +25,100 @@ final class QuotaProvider: QuotaProviding {
         switch provider.kind {
         case .claude: return try await fetchClaudeQuota(provider, allowsCredentialInteraction: allowsCredentialInteraction)
         case .codex: return try await fetchCodexQuota(provider)
+        case .antigravity: return try await fetchAntigravityQuota()
         }
+    }
+
+    /// Antigravity has no credential the app reads: agy's local `/usage`
+    /// command signs in, refreshes and fetches, and prints JSON.
+    private func fetchAntigravityQuota() async throws -> QuotaSnapshot {
+        let output: String
+        do {
+            output = try await runner.antigravityUsageOutput()
+        } catch WarmupError.cliNotFound {
+            throw QuotaProviderError.unavailable("Antigravity CLI (agy) not found")
+        } catch WarmupError.exitCode(_, let detail) {
+            let text = detail.lowercased()
+            if text.contains("login") || text.contains("sign in") || text.contains("not authenticated") {
+                throw QuotaProviderError.missingCredentials("Antigravity is not signed in. Run agy in Terminal, then Refresh.")
+            }
+            throw QuotaProviderError.unavailable("agy /usage failed: \(detail)")
+        }
+        return try Self.antigravitySnapshot(output: output)
+    }
+
+    /// Parses `agy -p /usage --output-format json` (agy 1.5.11):
+    /// `command.data.groups[]`, each with `buckets[]` of `window` ("5h" /
+    /// "weekly"), `remaining_fraction` and `reset_time`. Only the group named
+    /// "Gemini Models" is read. A window that hasn't started reports 100% left
+    /// and a reset of now + the window length that slides with every call
+    /// (measured 2026-11-27), so it is flagged idle, like Codex's.
+    static func antigravitySnapshot(output: String, now: Date = Date()) throws -> QuotaSnapshot {
+        var root: [String: Any]?
+        for line in output.split(whereSeparator: \.isNewline) {
+            let text = line.trimmingCharacters(in: .whitespaces)
+            guard text.hasPrefix("{"), let data = text.data(using: .utf8),
+                  let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  object["command"] != nil else { continue }
+            root = object
+        }
+        guard let root,
+              let command = root["command"] as? [String: Any],
+              let data = command["data"] as? [String: Any],
+              let groups = data["groups"] as? [[String: Any]] else {
+            throw QuotaProviderError.malformed("agy /usage returned no quota groups")
+        }
+        guard let gemini = groups.first(where: { ($0["name"] as? String) == "Gemini Models" }),
+              let buckets = gemini["buckets"] as? [[String: Any]] else {
+            throw QuotaProviderError.malformed("agy /usage has no Gemini Models group")
+        }
+        let withFraction = ISO8601DateFormatter()
+        withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+
+        func metric(window: String, name: String, length: TimeInterval) -> QuotaMetric? {
+            guard let bucket = buckets.first(where: { ($0["window"] as? String) == window }),
+                  let fraction = (bucket["remaining_fraction"] as? NSNumber)?.doubleValue else { return nil }
+            let remaining = min(max(fraction, 0), 1)
+            var resetAt: Date?
+            if let raw = bucket["reset_time"] as? String,
+               let date = withFraction.date(from: raw) ?? plain.date(from: raw),
+               date.timeIntervalSince1970 > 0 {
+                resetAt = date
+            }
+            let isIdle = remaining >= 0.9999
+                && (resetAt.map { abs($0.timeIntervalSince(now) - length) <= 120 } ?? true)
+            return QuotaMetric(
+                name: name,
+                usedPercent: 1 - remaining,
+                remainingPercent: remaining,
+                resetAt: resetAt ?? (isIdle ? now.addingTimeInterval(length) : nil),
+                detail: nil,
+                context: isIdle ? "\(name.lowercased()) idle" : name.lowercased(),
+                isIdle: isIdle
+            )
+        }
+
+        let fiveHour = metric(window: "5h", name: "5h", length: 5 * 3600)
+        let weekly = metric(window: "weekly", name: "Weekly", length: 7 * 24 * 3600)
+        guard fiveHour != nil || weekly != nil else {
+            throw QuotaProviderError.malformed("agy /usage has no 5h or weekly limit for Gemini Models")
+        }
+        let source = "Antigravity /usage"
+        let fiveHourKey = (fiveHour?.isIdle == true)
+            ? "idle"
+            : (fiveHour?.resetAt.map { ISO8601DateFormatter().string(from: $0) } ?? "no-reset")
+        return QuotaSnapshot(
+            tool: .antigravity,
+            fetchedAt: now,
+            primarySource: source,
+            corroboratingSource: nil,
+            fiveHour: fiveHour,
+            weekly: weekly,
+            extras: [],
+            rawWindowKey: [source, fiveHourKey].joined(separator: "|"),
+            message: "Gemini Models"
+        )
     }
 
     private func fetchClaudeQuota(_ provider: ProviderID, allowsCredentialInteraction: Bool) async throws -> QuotaSnapshot {

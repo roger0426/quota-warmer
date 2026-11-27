@@ -352,6 +352,15 @@ struct QuotaRing: View {
     /// the default account). Same proportions as the menu bar: the badge
     /// shares one centre either way, and a transparent gap is cut into the
     /// logo around it instead of an outline.
+    /// Asset name for a `status.json` tool value (the widget can't see `ToolID`).
+    static func glyphAssetName(_ tool: String) -> String {
+        switch tool {
+        case "claude": return "ClaudeCode"
+        case "antigravity": return "Antigravity"
+        default: return "Codex"
+        }
+    }
+
     private func glyph(size: CGFloat) -> some View {
         let status = provider.statusColor(at: now)
         let badge = provider.badge
@@ -359,7 +368,7 @@ struct QuotaRing: View {
         let gap = max(1, size * 0.067)
         let center = CGPoint(x: size * 0.87, y: size * 0.83)
         return ZStack(alignment: .topLeading) {
-            Image(provider.tool == "claude" ? "ClaudeCode" : "Codex")
+            Image(Self.glyphAssetName(provider.tool))
                 .resizable()
                 .renderingMode(.template)
                 .scaledToFit()

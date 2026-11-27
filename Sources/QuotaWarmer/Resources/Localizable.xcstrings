@@ -617,6 +617,28 @@
         }
       }
     },
+    "%@ · default": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · default"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · varsayılan"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 預設"
+          }
+        }
+      }
+    },
     "%@ — %lld%% of 5h quota used": {
       "localizations": {
         "en": {
@@ -2813,6 +2835,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "另一個帳號已使用這個資料夾。"
+          }
+        }
+      }
+    },
+    "Antigravity needs signing in. Run agy in Terminal, then Refresh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity needs signing in. Run agy in Terminal, then Refresh."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity’de oturum açılması gerekiyor. Terminal’de agy’yi çalıştırın, ardından Yenile’ye basın."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity 需要登入。請在終端機執行 agy，再重新整理。"
           }
         }
       }
@@ -11529,6 +11573,28 @@
         }
       }
     },
+    "This tool supports only its default account.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This tool supports only its default account."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu araç yalnızca varsayılan hesabını destekler."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個工具只支援預設帳號。"
+          }
+        }
+      }
+    },
     "This week": {
       "localizations": {
         "en": {
@@ -14715,50 +14781,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "~/.%@-work"
-          }
-        }
-      }
-    },
-    "~/.claude · default": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.claude · default"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.claude · varsayılan"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.claude · 預設"
-          }
-        }
-      }
-    },
-    "~/.codex · default": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.codex · default"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.codex · varsayılan"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.codex · 預設"
           }
         }
       }

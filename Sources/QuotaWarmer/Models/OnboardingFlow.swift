@@ -70,6 +70,8 @@ enum OnboardingFlow {
         switch tool {
         case .claude: return "npm install -g @anthropic-ai/claude-code"
         case .codex:  return "npm install -g @openai/codex"
+        // The Antigravity app keeps agy in ~/.gemini/bin; `install` puts it on PATH.
+        case .antigravity: return "~/.gemini/bin/agy install"
         }
     }
 }

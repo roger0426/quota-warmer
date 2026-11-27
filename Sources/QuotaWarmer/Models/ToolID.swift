@@ -3,6 +3,10 @@ import Foundation
 enum ToolID: String, CaseIterable, Identifiable, Codable {
     case claude
     case codex
+    /// Google Antigravity's CLI (`agy`). Only its "Gemini Models" group's 5h and
+    /// weekly limits are watched; the quota comes from `agy -p /usage`, so the
+    /// app never reads a Google credential (agy signs in and refreshes itself).
+    case antigravity
 
     var id: String { rawValue }
 
@@ -10,6 +14,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .claude: return "Claude Code"
         case .codex:  return "Codex CLI"
+        case .antigravity: return "Antigravity"
         }
     }
 
@@ -18,6 +23,43 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .claude: return "Claude"
         case .codex:  return "Codex"
+        case .antigravity: return "Antigravity"
+        }
+    }
+
+    /// Executable name, resolved by `WarmupRunner` (Antigravity installs `agy`
+    /// in `~/.local/bin`).
+    var cliName: String {
+        switch self {
+        case .claude: return "claude"
+        case .codex:  return "codex"
+        case .antigravity: return "agy"
+        }
+    }
+
+    /// Whether more accounts can be added in their own CLI home. agy has no
+    /// documented home override, so Antigravity watches its default sign-in only.
+    var supportsExtraAccounts: Bool { self != .antigravity }
+
+    /// Whether `Resources/<tool>-models.json` exists (prices + warm-up list).
+    /// Antigravity has none: its warm-up model is `defaultWarmupModel`.
+    var hasModelCatalog: Bool { self != .antigravity }
+
+    /// The command that signs the default account in.
+    var loginCommand: String {
+        switch self {
+        case .claude: return "claude auth login"
+        case .codex:  return "codex login"
+        case .antigravity: return "agy"
+        }
+    }
+
+    /// Where the default account's CLI keeps its state, for the Accounts list.
+    var defaultHomeLabel: String {
+        switch self {
+        case .claude: return "~/.claude"
+        case .codex:  return "~/.codex"
+        case .antigravity: return "~/.gemini/antigravity-cli"
         }
     }
 
@@ -25,6 +67,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .claude: return "bolt.circle.fill"
         case .codex:  return "terminal.fill"
+        case .antigravity: return "sparkles"
         }
     }
 
@@ -33,6 +76,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .claude: return "ClaudeCode"
         case .codex:  return "Codex"
+        case .antigravity: return "Antigravity"
         }
     }
 
@@ -40,6 +84,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .claude: return "orange"
         case .codex:  return "purple"
+        case .antigravity: return "blue"
         }
     }
 
@@ -68,6 +113,10 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .claude: return "haiku"
         case .codex:  return "gpt-5.6-luna"
+        // Antigravity: the cheapest model `agy models` lists (2026-11-27,
+        // agy 1.5.11). One warm-up used 10,841 input tokens, about 1% of the
+        // Gemini 5h limit and 0.5% of the weekly one.
+        case .antigravity: return "gemini-3.8-flash-low"
         }
     }
 
@@ -112,8 +161,24 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
             arguments += ["--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules"]
             arguments += Self.codexWarmupDisabledFeatures.flatMap { ["--disable", $0] }
             return arguments + ["hi"]
+        case .antigravity:
+            // Run in the empty warm-up folder, so no workspace files are read.
+            // `--sandbox` restricts its terminal, `--disable-slash-commands`
+            // keeps skills out; reasoning effort is set per run only.
+            return [
+                "agy", "--model", model, "--effort", "low",
+                "--disable-slash-commands", "--sandbox",
+                "--output-format", "json", "--print-timeout", "50s",
+                "-p", "Reply with one word."
+            ]
         }
     }
+
+    /// Reads Antigravity's quota: `/usage` is a local command (no model call,
+    /// 0 tokens); agy signs in and refreshes its own token.
+    static let antigravityUsageArguments = [
+        "agy", "--output-format", "json", "--print-timeout", "30s", "-p", "/usage"
+    ]
 
     /// `warmupArguments` as one line, for the warm-up log and History.
     func warmupCommand(model: String, instructionsFile: String? = nil) -> String {
@@ -160,6 +225,7 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
                 "codex", "exec", "--model", model, "-c", "model_reasoning_effort=\"low\"",
                 "--skip-git-repo-check", "--ephemeral", "--ignore-user-config", "--ignore-rules", "hi"
             ]
+        case .antigravity: return nil
         }
     }
 
@@ -170,6 +236,9 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
             return home.appendingPathComponent(".claude/projects")
         case .codex:
             return home.appendingPathComponent(".codex/sessions")
+        // No log format to price yet: Antigravity shows quota only.
+        case .antigravity:
+            return nil
         }
     }
 
@@ -180,6 +249,8 @@ enum ToolID: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .claude: return 5_000
         case .codex:  return 20_000
+        // Measured 10,841 (agy 1.5.11, 2026-11-27).
+        case .antigravity: return 20_000
         }
     }
 

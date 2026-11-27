@@ -10,6 +10,7 @@ final class AccountsCoordinator {
         case invalidHome
         case duplicateHome
         case createFailed(String)
+        case unsupportedKind
 
         var errorDescription: String? {
             switch self {
@@ -17,6 +18,7 @@ final class AccountsCoordinator {
             case .invalidHome: return String(localized: "The folder must be an absolute path without quotes.")
             case .duplicateHome: return String(localized: "Another account already uses this folder.")
             case .createFailed(let reason): return String(localized: "Could not create the folder: \(reason)")
+            case .unsupportedKind: return String(localized: "This tool supports only its default account.")
             }
         }
     }
@@ -47,6 +49,7 @@ final class AccountsCoordinator {
     /// account starts in Monitor mode; nothing is sent until the user opts in.
     @discardableResult
     func addAccount(kind: ToolID, name: String, home: String) throws -> ProviderID {
+        guard kind.supportsExtraAccounts else { throw AccountError.unsupportedKind }
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { throw AccountError.invalidName }
         let standardized = (home as NSString).expandingTildeInPath

@@ -379,7 +379,8 @@ struct QuotaDisplayRegression {
         expect(OnboardingStep.optional.next, nil, "last step has no next")
         check(OnboardingStep.optional.isLast && OnboardingStep.welcome.isFirst, "first/last flags")
         for tool in ToolID.allCases {
-            check(OnboardingFlow.installCommand(for: tool).hasPrefix("npm install -g "), "install command for \(tool.rawValue)")
+            let command = OnboardingFlow.installCommand(for: tool)
+            check(tool == .antigravity ? command.hasSuffix("agy install") : command.hasPrefix("npm install -g "), "install command for \(tool.rawValue)")
         }
     }
 

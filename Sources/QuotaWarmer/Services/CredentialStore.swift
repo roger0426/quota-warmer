@@ -12,6 +12,8 @@ final class CredentialStore {
         case .claude:
             return try claudeCredential(for: provider, allowsUserInteraction: allowsUserInteraction)
         case .codex: return try codexCredential(for: provider)
+        // agy reads its own sign-in; QuotaWarmer never reads a Google credential.
+        case .antigravity: throw CredentialError.missing("Antigravity")
         }
     }
 
@@ -120,6 +122,8 @@ final class CredentialStore {
             var sources = codexAuthFileURLs(for: provider).map(displayPath)
             if provider.isDefault { sources.append("Keychain Codex Auth") }
             return sources.joined(separator: ", ")
+        case .antigravity:
+            return "agy /usage"
         }
     }
 

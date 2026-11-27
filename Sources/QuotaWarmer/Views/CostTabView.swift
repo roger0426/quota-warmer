@@ -20,7 +20,8 @@ struct CostTabView: View {
     private var range: CostRange { CostRange(rawValue: rangeRaw) ?? .week }
 
     private var kinds: [ToolID] {
-        ToolID.allCases.filter { kind in appState.providers.contains { $0.kind == kind } }
+        // Only tools with a priced log (Antigravity shows quota only).
+        ToolID.allCases.filter { kind in kind.logDirectoryURL != nil && appState.providers.contains { $0.kind == kind } }
     }
 
     /// nil = All.
