@@ -594,6 +594,16 @@ private struct CostContent: View {
                 range: segments.map(\.color)
             )
             .chartLegend(.hidden)
+            .chartHoverTip { date in
+                guard let bucket = calendar.hoverBucket(date, unit: unit) else { return nil }
+                let parts = bars.filter { $0.x == bucket.start && $0.value > 0 }
+                guard !parts.isEmpty else { return nil }
+                let total = parts.reduce(0) { $0 + $1.value }
+                // Top segment first, as stacked; the total last.
+                return ChartHoverTip(x: bucket.middle, heading: ChartHoverTip.heading(bucket, unit: unit),
+                                     rows: parts.reversed().map { .init(label: $0.segment.plotName, value: CostFormat.usd($0.value), color: $0.segment.color) }
+                                         + [.init(label: String(localized: "Total"), value: CostFormat.usd(total))])
+            }
             .chartYAxis {
                 AxisMarks(values: .automatic(desiredCount: 3)) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3]))

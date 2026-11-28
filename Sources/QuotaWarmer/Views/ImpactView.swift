@@ -159,6 +159,17 @@ struct ImpactView: View {
                         .foregroundStyle(DS.C.usageBlue)
                 }
             }
+            .chartHoverTip { date in
+                let unit: Calendar.Component = range == .all ? .weekOfYear : .day
+                guard let bucket = Calendar.current.hoverBucket(date, unit: unit),
+                      let hit = report.buckets.first(where: { $0.start == bucket.start }), hit.total > 0 else { return nil }
+                var rows: [ChartHoverTip.Row] = [.init(label: String(localized: "Claimed"), value: "\(hit.total)", color: DS.C.usageBlue)]
+                if hit.auto > 0 { rows.append(.init(label: String(localized: "Auto"), value: "\(hit.auto)")) }
+                if hit.morning > 0 { rows.append(.init(label: String(localized: "Morning"), value: "\(hit.morning)")) }
+                if hit.manual > 0 { rows.append(.init(label: String(localized: "Manual"), value: "\(hit.manual)")) }
+                if hit.other > 0 { rows.append(.init(label: String(localized: "Other"), value: "\(hit.other)")) }
+                return ChartHoverTip(x: bucket.middle, heading: ChartHoverTip.heading(bucket, unit: unit), rows: rows)
+            }
             .chartYAxis {
                 AxisMarks(values: .automatic(desiredCount: 3)) { _ in
                     AxisGridLine().foregroundStyle(DS.C.borderSoft)

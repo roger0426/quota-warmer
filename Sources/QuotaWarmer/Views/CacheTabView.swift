@@ -168,6 +168,14 @@ struct CacheTabView: View {
                     .foregroundStyle(DS.C.historyBoth)
             }
             .chartXScale(domain: window.start...window.end)
+            .chartHoverTip { date in
+                let unit: Calendar.Component = hourly ? .hour : .day
+                guard let bucket = calendar.hoverBucket(date, unit: unit),
+                      let bar = bars.first(where: { $0.x == bucket.start }) else { return nil }
+                return ChartHoverTip(x: bucket.middle, heading: ChartHoverTip.heading(bucket, unit: unit), rows: [
+                    .init(label: String(localized: "Write cost"), value: CostFormat.usd(bar.value), color: DS.C.historyBoth),
+                ])
+            }
             .chartYAxis {
                 AxisMarks(values: .automatic(desiredCount: 3)) { _ in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [2, 3]))

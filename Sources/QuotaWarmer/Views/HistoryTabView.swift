@@ -181,6 +181,7 @@ struct HistoryTabView: View {
 /// A window bar in the "Peak per 5h window" chart.
 private struct WindowBar: Identifiable {
     let id: String
+    let account: String
     let window: QuotaWindowSummary
     /// The window's span cut to the chart's range, so an open window (whose
     /// reset is still ahead) or one that began before the range stays inside.
@@ -455,10 +456,33 @@ private struct HistoryContent: View {
             .chartPlotStyle { $0.clipped() }
             .chartYAxis { percentAxis }
             .chartXAxis { timeAxis(timeDomain(start: start, end: end)) }
+            .chartHoverTip { usageTip(at: $0) }
             .frame(height: 120)
             .accessibilityLabel(Text("Quota used over \(range.longLabel)"))
             .accessibilityValue(Text(usageSummary))
         }
+    }
+
+    /// Hover readout for the usage chart: each account's latest reading at
+    /// or before the pointer, skipped across gaps (app off, Mac asleep).
+    private func usageTip(at date: Date) -> ChartHoverTip? {
+        var rows: [ChartHoverTip.Row] = []
+        var shown: Date?
+        for entry in series {
+            guard let sample = entry.samples.last(where: { $0.t <= date }),
+                  date.timeIntervalSince(sample.t) <= 45 * 60 else { continue }
+            let name = series.count > 1 ? entry.tool.shortName + " " : ""
+            if showsSessionLine, let s = sample.s {
+                rows.append(.init(label: name + String(localized: "5h"), value: CostFormat.percent(s), color: lineColor(entry)))
+            }
+            if let w = sample.w {
+                rows.append(.init(label: name + String(localized: "Weekly"), value: CostFormat.percent(w),
+                                  color: showsSessionLine && !combined ? DS.C.textSub : lineColor(entry)))
+            }
+            shown = max(shown ?? sample.t, sample.t)
+        }
+        guard let shown, !rows.isEmpty else { return nil }
+        return ChartHoverTip(x: date, heading: ChartHoverTip.heading(at: shown), rows: rows)
     }
 
     /// One-line spoken summary of the usage chart: the most-used window peak in range.
@@ -519,6 +543,7 @@ private struct HistoryContent: View {
                     // Accounts overlap, so combined bars are see-through.
                     visible.append(WindowBar(
                         id: "\(entry.id)-\(window.resetAt.timeIntervalSince1970)",
+                        account: entry.tool.shortName,
                         window: window,
                         start: barStart,
                         end: barEnd,
@@ -579,6 +604,20 @@ private struct HistoryContent: View {
                 .chartPlotStyle { $0.clipped() }
                 .chartYAxis { percentAxis }
                 .chartXAxis { timeAxis(timeDomain(start: start, end: end)) }
+                .chartHoverTip { date in
+                    if daily {
+                        guard let bucket = Calendar.current.hoverBucket(date, unit: .day) else { return nil }
+                        let hits = days.filter { $0.day == bucket.start }
+                        guard !hits.isEmpty else { return nil }
+                        return ChartHoverTip(x: bucket.middle, heading: ChartHoverTip.heading(bucket, unit: .day),
+                                             rows: hits.map { .init(label: $0.account, value: CostFormat.percent($0.peak), color: $0.color) })
+                    }
+                    let hits = visible.filter { $0.start <= date && date <= $0.end }
+                    guard let first = hits.first else { return nil }
+                    let span = first.window.startAt.formatted(.dateTime.hour().minute()) + "–" + first.window.resetAt.formatted(.dateTime.hour().minute())
+                    return ChartHoverTip(x: date, title: first.window.startAt.formatted(.dateTime.day().month(.abbreviated)), subtitle: span,
+                                         rows: hits.map { .init(label: $0.account, value: CostFormat.percent($0.window.peakUsed), color: $0.color) })
+                }
                 .frame(height: 104)
                 .accessibilityLabel(Text(daily ? "Peak 5-hour window per day" : "Peak per 5-hour window"))
                 .accessibilityValue(Text("\(daily ? days.count : visible.count) windows in range"))
@@ -698,6 +737,21 @@ private struct HistoryContent: View {
                 }
                 .chartXScale(domain: tokenDomain)
                 .chartXAxis { tokenAxis(tokenDomain) }
+                .chartHoverTip { date in
+                    guard let bucket = calendar.hoverBucket(date, unit: unit) else { return nil }
+                    let hits = bars.compactMap { entry, buckets in
+                        buckets.first { $0.hour == bucket.start && $0.tokens > 0 }.map { (entry, $0) }
+                    }
+                    guard !hits.isEmpty else { return nil }
+                    var rows: [ChartHoverTip.Row] = hits.map { entry, hit in
+                        .init(label: entry.tool.shortName, value: TokenFormat.compact(hit.tokens), color: tokenColor(entry))
+                    }
+                    let costs = hits.map(\.1.costUSD)
+                    if !costs.contains(where: { $0 == nil }) {
+                        rows.append(.init(label: String(localized: "Cost"), value: CostFormat.usd(costs.compactMap { $0 }.reduce(0, +))))
+                    }
+                    return ChartHoverTip(x: bucket.middle, heading: ChartHoverTip.heading(bucket, unit: unit), rows: rows)
+                }
                 .frame(height: 96)
             }
         }
