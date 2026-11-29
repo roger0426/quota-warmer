@@ -32,3 +32,6 @@ staging_dmg/
 
 # Code intelligence (local, per-machine)
 .codegraph/
+
+# Local notes for retaking README screenshots
+docs/images/SHOTS.md

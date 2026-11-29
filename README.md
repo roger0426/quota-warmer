@@ -1,50 +1,210 @@
-# QuotaWarmer (hardened fork)
-
-> **This is a personal fork of [bcanozgur/quota-warmer](https://github.com/bcanozgur/quota-warmer)**, based on upstream v1.4.4 (`df8dfee`); fork versions start at 2.0.0 so they are not mistaken for upstream releases. It narrows what the app can reach and what it keeps on disk; see [How this fork differs](#how-this-fork-differs-from-upstream) and read [Risks](#risks-read-before-installing) before installing. It is currently shared with a few friends for testing; there are no releases, Homebrew cask or update checks. Problems go to [this fork's issues](https://github.com/roger0426/quota-warmer/issues), not upstream.
-
-QuotaWarmer is a compact macOS menu bar app that manages your Claude Code and Codex CLI capacity — it keeps your own rolling quota windows in view and, when you ask it to, ready to use the moment they reset.
-
-By default it only **monitors**: it watches live quota snapshots and shows each provider's window directly in the menu bar. Switch a tool to **Auto-warm** and it will also send a single minimal warm-up command through your own logged-in CLI the instant a fresh 5-hour window opens — then verify the window actually started.
+<h1 align="center">QuotaWarmer</h1>
 
 <p align="center">
-  <img src="docs/images/quota-warmer-menu-dark.png" alt="QuotaWarmer menu bar popover showing Claude and Codex session and weekly quota bars" width="360">
+  A macOS menu bar app that keeps your Claude Code and Codex CLI quota in view,<br>
+  and, when you ask it to, claims each fresh 5-hour window the moment it opens.
 </p>
 
-## Highlights
+<p align="center">
+  <a href="https://github.com/roger0426/quota-warmer/actions/workflows/ci.yml"><img src="https://github.com/roger0426/quota-warmer/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
+</p>
 
-### Quota at a glance
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/hero-light.png">
+    <img src="docs/images/hero-light.png" alt="QuotaWarmer panel showing session and weekly quota bars for two Claude accounts and Codex" width="420">
+  </picture>
+</p>
 
-- **Menu bar status**: each pinned provider shows its glyph, a mode/health dot, the 5-hour countdown and its quota percentage — Claude and Codex side by side, each pinnable independently.
-- **Session and weekly windows**: both windows per provider, with reset countdowns.
-- **Pace bars**: a knob on every bar marks how much of the window's *time* is left. When quota runs faster than time, the row says how far behind you are and when the quota will run out (`13% short · Runs out in 2h 0m`).
-- **Left or used**: a per-provider **↓% / ↑%** toggle switches between quota *left* (bar drains from 100%) and quota *used* (bar fills from 0%, like claude.ai's Usage page). The menu bar percentage follows the same choice.
-- **Colorful quota bars**: bars turn **blue → orange at 50% used → red at 80% used**, in Claude-style colors. Prefer the classic look? Turn off *Colorful Quota Bars* in Settings for single-color bars.
-- **Light, dark or system theme**: a sidebar button cycles **System ◐ → Light ☀︎ → Dark ☾**. System follows macOS, including live switches.
-- **Estimated API-equivalent cost**: today, yesterday and the last 30 days per provider, from local CLI logs. Prices come from the catalog built into the app (this fork does not download catalog updates), and unknown models are shown as unpriced instead of `$0.00`.
+<p align="center">
+  <a href="#tour">Tour</a> ·
+  <a href="#risks-read-before-installing">Risks</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#how-this-fork-differs-from-upstream">Fork changes</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#statusline">Statusline</a> ·
+  <a href="#build-from-source">Build</a>
+</p>
 
-### Warm-ups
+> [!NOTE]
+> **This is a personal fork of [bcanozgur/quota-warmer](https://github.com/bcanozgur/quota-warmer)**, based on upstream v1.4.4 (`df8dfee`). Fork versions start at 2.0.0 so they are not mistaken for upstream releases. It narrows what the app can reach and what it keeps on disk ([what changed](#how-this-fork-differs-from-upstream)). It is shared with a few friends for testing: there are no releases, Homebrew cask or update checks. Report problems in [this fork's issues](https://github.com/roger0426/quota-warmer/issues), not upstream.
 
-- **Three modes per tool**: **Off**, **Monitor** (watch quota, never send anything — the default), or **Auto-warm** (claim fresh windows automatically). A global pause stops every automatic warm-up at once.
-- **Window claim receipt**: after a warm-up, QuotaWarmer re-checks quota to confirm the window actually opened — so "sent" never quietly means "missed."
-- **Morning pre-warm**: optionally wakes a sleeping Mac at a time you type in (weekdays only if you like) so a fresh window is already running when you sit down.
-- **Low-cost, isolated warm-ups**: a pinned cheap model, one turn, no tools, no session saved, run from an empty temp directory.
+> [!WARNING]
+> The app reads your Claude Code and Codex login tokens and calls undocumented endpoints with them. Read [Risks](#risks-read-before-installing) before installing.
 
-### Reliability
+## What it does
 
-- **Live quota tracking**: reset decisions use fresh server quota snapshots; local logs are display context only.
+- **Monitor** (the default): live quota for every Claude and Codex account, in the menu bar and in the panel. It never sends anything.
+- **Auto-warm** (opt-in, per tool): when a fresh 5-hour window opens, it sends one minimal warm-up through your own logged-in CLI, then re-checks quota to confirm the window actually started.
+- **Understand your usage**: API-equivalent cost and prompt-cache behaviour from your local CLI logs, without uploading them anywhere.
+
+## Tour
+
+Every screenshot below is from this fork, in dark mode. The app follows the system theme, including live switches, or you can force light or dark in Settings.
+
+### Menu bar
+
+<p align="center">
+  <img src="docs/images/menubar.png" alt="Menu bar items for Claude and Codex in the Bars style, next to the Text style showing percent and countdown" width="520">
+</p>
+
+- One item per pinned account. Claude and Codex sit side by side, and each can be pinned on its own.
+- Two styles: **Bars** (the default) shows the logo with two small bars for the session and weekly windows. **Text** shows the logo, a mode/health dot, the 5-hour countdown and the percentage.
+- If the app ever stops checking quota, the menu bar says so instead of looking healthy.
+- Right-click to jump to stats or settings, set the diagnostics level, or quit.
+
+### The panel (⌘1)
+
+The hero image above is the panel's Home tab.
+
+- **Session and weekly windows** for each provider, with reset countdowns.
+- **Pace bars**: a knob on every bar marks how much of the window's *time* is left. When quota runs faster than time, the row says how far behind you are and when it runs out (`13% short · Runs out in 2h 0m`).
+- **Left or used**: a per-provider **↓% / ↑%** toggle switches between quota *left* (bar drains from 100%) and quota *used* (bar fills from 0%, like claude.ai's Usage page). The menu bar follows the same choice.
+- **Colours**: bars turn blue → orange at 50% used → red at 80% used. Turn off *Colorful Quota Bars* in Settings for single-colour bars.
+- **Unused-quota nudge**: when the weekly window resets soon with a lot left, its bar turns yellow and pulses slowly.
+- **Codex banked resets**: shows reset credits and when they expire. **Use** spends one only after you confirm.
+- **Manual controls**: refresh quota or warm a provider right from its card. Hover the buttons to see when each was last updated. Cards can be collapsed.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/hover-detail.png" alt="Detail window beside the panel with quota rings, a last-24-hours chart and status for one account" width="360"></td>
+    <td align="center" width="50%"><img src="docs/images/widget.png" alt="Desktop widget with one battery-style ring gauge per account" width="300"></td>
+  </tr>
+  <tr>
+    <td><b>Account detail on hover.</b> Point at an account card and a window opens beside the panel, with its quota rings, the last 24 hours of usage and its current status.</td>
+    <td><b>Desktop widget.</b> One gauge per account: a thick ring and a thin ring for the session and weekly windows. Details <a href="#desktop-widget">below</a>.</td>
+  </tr>
+</table>
+
+### Cache, Cost and History tabs
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/tab-cache.png" alt="Cache tab with live cache sessions and TTL comparison" width="260"></td>
+    <td align="center" width="33%"><img src="docs/images/tab-cost.png" alt="Cost tab with API-equivalent cost split by token type and model" width="260"></td>
+    <td align="center" width="33%"><img src="docs/images/tab-history.png" alt="History tab with window stats, daily tokens, a busy-hours heatmap and quota-used charts" width="260"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Cache</b> (⌘2)</td>
+    <td align="center"><b>Cost</b> (⌘3)</td>
+    <td align="center"><b>History</b> (⌘4)</td>
+  </tr>
+</table>
+
+- **Cache** reads your local Claude Code transcripts and shows:
+  - which conversations still have a warm prompt cache, where each one was started, and roughly what it costs if the cache expires
+  - how this window's requests used the cache
+  - whether the TTL in use (1 hour for the main conversation, 5 minutes for subagents) is the cheaper one
+- **Cost** shows what this Mac's CLI usage would cost at API prices. It splits input, output, cache write and cache read, and shows the cache hit rate, a per-model breakdown and the value of each weekly quota period. It is an API-equivalent value, not a bill. Details [below](#cost-numbers).
+- **History** charts how you used each window: number of windows, average peak, how often you hit the limit, daily tokens, a busy-hours heatmap, quota used over time and the peak of each 5-hour window. Its **Impact** view shows what warm-ups earned you: windows claimed, head start gained and what the warm-ups cost.
+- The list of individual quota checks, warm-ups and failures is under Settings → **Event History**. A warm-up that used more tokens than expected is flagged there, because that is a sign the isolation stopped working.
+- Cache, Cost and History share a range navigator to step back through earlier days, weeks or months.
+
+### Settings
+
+<p align="center">
+  <img src="docs/images/settings.png" alt="Settings window with a sidebar of eight pages, open on Accounts" width="640">
+</p>
+
+A separate window (⌘,) with eight pages: **General**, **Accounts** (add or remove accounts, choose each one's warm-up model), **Alerts**, **Morning Pre-warm**, **Shortcuts**, **Event History**, **Privacy** and **About**.
+
+## Warm-ups
+
+- **Three modes per tool**: **Off**, **Monitor** (watch quota, never send anything; the default) or **Auto-warm** (claim fresh windows automatically). A global pause stops every automatic warm-up at once.
+- **Window claim receipt**: after a warm-up, the app re-checks quota to confirm the window opened, so "sent" never quietly means "missed".
+- **Morning pre-warm**: optionally wakes a sleeping Mac at a time you set (weekdays only, if you like), so a fresh window is already running when you sit down.
+- **Low-cost, isolated warm-ups**: a pinned cheap model, one turn, no tools, no saved session, run from an empty temp directory. See [How it works](#how-it-works) for the exact commands.
+
+## Reliability
+
+- **Live quota tracking**: reset decisions use fresh server quota snapshots. Local logs are display context only.
 - **Rate-limit guard**: failed checks and warm-ups back off exponentially instead of hammering the provider.
-- **Quiet credentials**: background checks never raise a Keychain password dialog. After `claude auth login`, the app re-checks automatically within seconds. The Claude access token is held only in memory while the app runs: this fork keeps no copy of it in the Keychain or on disk, and removes the copy older builds left behind.
-- **Liveness watchdog**: if the app ever stops checking quota, the menu bar and popover say so instead of looking healthy.
+- **Quiet credentials**: background checks never raise a Keychain password dialog. After `claude auth login`, the app re-checks automatically within seconds. The Claude access token is held only in memory while the app runs. This fork keeps no copy of it in the Keychain or on disk, and removes the copy older builds left behind.
+- **Liveness watchdog**: if the app stops checking quota, the menu bar and panel say so.
+
+## More details
+
+### Notifications
+
+Optional reminders before a window resets and when a window is claimed. There is also a nudge when the weekly window resets soon with quota still unused (by default within 2 days with at least 30% left; set this in Settings → Alerts). That case also turns the weekly bar yellow: it pulses slowly in the panel and blinks in the menu bar's Bars style.
+
+### Desktop widget
+
+The widget shows one battery-style gauge per account: a thick outer ring and a thin inner ring for the session and weekly windows. In Edit Widget you choose which window is on the outside, which number is shown (used, left or none) and the time marker.
+
+- Rings are blue and turn red at the warning level set in Settings (80% used by default).
+- A white dot on each ring marks how far through that window the clock is.
+- When the weekly window is about to reset with a lot left unused, the unused part of its ring turns yellow.
+- The widget is sandboxed and only reads the `status.json` the app writes. Add it from the desktop's Edit Widgets… gallery after the app has run once from `/Applications`.
+
+### Cost numbers
+
+- Prices come from the catalog built into the app (this fork does not download catalog updates). A period containing an unknown model is shown as unpriced instead of `$0.00`.
+- The app keeps its own daily totals, so days stay after Claude Code deletes old logs (30 days by default). The first scan of a log folder reads every log still on disk.
+- Totals are per tool (All / Claude / Codex), not per account. CLI logs don't record the account, and accounts whose homes share one log folder can't be told apart (for example Orca profiles, whose `projects` is a symlink to `~/.claude/projects`), so each folder is counted once. The weekly quota value is shown only when a tool has one account with its own log folder.
 
 ### Everyday use
 
-- **Manual controls**: refresh quota or warm a provider directly from the popover; collapse either provider card.
-- **Right-click menu**: jump to stats or settings, set the diagnostics level, or quit.
-- **Desktop widget**: one battery-style gauge per account, with a thick outer ring and a thin inner ring for the session and weekly windows (choose which is outside, the number shown — used, left or none — and the time marker in Edit Widget). Rings are blue and turn red at the warning level set in Settings (default 80% used); a white dot on each ring marks how far through that window the clock is. When the weekly window is about to reset with a lot left unused, the unused part of its ring turns yellow. The widget is sandboxed and only reads the `status.json` the app writes; add it from the desktop's Edit Widgets… gallery after the app has run once from `/Applications`.
-- **History and notifications**: recent checks, warm-ups and failures in Settings; optional reminders before a window resets and when a window is claimed, plus a nudge when the weekly window resets soon with quota still unused (default: within 2 days, at least 30% left; set in Settings → Alerts). That case also turns the weekly bar yellow: it pulses slowly in the panel and blinks in the menu bar's Bars style. (This fork has no in-app update check.)
-- **Cost tab (⌘3)**: what this Mac's CLI usage would cost at API prices — split by input, output, cache write and cache read, with the cache hit rate, a per-model breakdown and the value of each weekly quota period. It reads only the local CLI logs, so it is an API-equivalent value, not a bill. The app keeps its own daily totals, so days stay after Claude Code deletes old logs (30 days by default); the first scan of a log folder reads every log still on disk. Totals are per tool (All / Claude / Codex), not per account: CLI logs don't record the account, and accounts whose homes share one log folder (for example Orca profiles, whose `projects` is a symlink to `~/.claude/projects`) can't be told apart, so each folder is counted once. The weekly quota value is shown only when a tool has one account with its own log folder.
 - **Launch at login**: runs quietly as a menu bar utility.
 - **Statusline**: show live quota in Claude Code's status line, tmux or starship (see [Statusline](#statusline)).
+- **Shortcuts, URL scheme and a global hotkey** (see [below](#url-scheme-shortcuts--hotkey)).
+
+## Risks (read before installing)
+
+This app runs with your user account's full permissions and handles the credentials of two paid services. Know what it does before you install it:
+
+- **It reads your Claude Code and Codex login tokens.** Claude's comes from the Keychain item `Claude Code-credentials` (or `CLAUDE_CODE_OAUTH_TOKEN`, or `~/.claude/.credentials.json`); Codex's from `~/.codex/auth.json` or the Keychain item `Codex Auth`. Keychain reads go through `/usr/bin/security`, which Claude Code's item already trusts, so **macOS shows no prompt**. Any program running as you can do the same; this app does not make that worse, but you will not see a dialog telling you it happened.
+- **It calls private, undocumented endpoints** with those tokens: `api.anthropic.com/api/oauth/usage` and `chatgpt.com/backend-api/wham/usage`. They can change or disappear without notice, and whether calling them, or sending automatic warm-ups, is allowed under Anthropic's and OpenAI's terms has not been checked. Use it at your own risk; if you are unsure, leave every tool on **Monitor** (which only reads quota) or **Off**.
+- **Warm-ups spend your quota.** Auto-warm runs your own logged-in CLI once per fresh window, a small request on a cheap model. If the CLI changes and the isolation stops working, a warm-up can cost more; History flags unusually large warm-ups, but check it from time to time.
+- **It reads your full local transcripts** (`~/.claude/projects/*/*.jsonl`, `~/.codex/sessions/**/*.jsonl`) to estimate cost. Nothing from them leaves your Mac, but the app can see everything you have typed into either CLI.
+- **The warm-up runs through a login shell** (`zsh -lc`), so your `~/.zprofile` and similar files are loaded each time.
+- **Morning pre-warm (off by default) runs as root** to set a daily `pmset repeat wakeorpoweron` schedule, which changes your Mac's system-wide wake schedule. Turning the feature off removes it; to check by hand, run `pmset -g sched`, and `sudo pmset repeat cancel` clears it.
+- **Codex reset credits**: the app can show and, only after you confirm, spend a Codex reset credit. Spending one cannot be undone.
+- **The build is ad-hoc signed and not notarized by Apple.** macOS cannot vouch for who built it, and you must clear the quarantine flag to open it. Only install a build from someone you trust, or build it yourself from this repository.
+- **The repository includes AI agent configuration** (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/`, `.agents/`) inherited from upstream. Claude Code or Codex loads it automatically when you open the repo; read it first if you work on the code with an agent.
+- **Shortcuts and the URL scheme**: any web page can open a `quotawarmer://` link, so links are limited to opening the panel and refreshing quota. The *Warm Up Now* and *Set Mode* Shortcuts actions can change behaviour, so only run Shortcuts you trust.
+
+QuotaWarmer never bypasses or raises your limits and never uploads your credentials anywhere except the two providers' own servers.
+
+## Install
+
+### Requirements
+
+| Dependency | Requirement |
+| --- | --- |
+| macOS | 14.0 Sonoma or later |
+| Xcode | 16+ for local builds |
+| Claude Code | Installed and available on your shell `PATH` |
+| Codex CLI | Installed and available on your shell `PATH` |
+
+QuotaWarmer shows setup guidance on first launch if a required CLI is missing.
+
+
+This fork has no releases or Homebrew cask yet. The upstream cask installs upstream's app, not this one.
+
+### Test build from CI
+
+Every push builds an ad-hoc signed `QuotaWarmer.zip`, kept for 14 days:
+
+1. Open a green run of the **CI** workflow in this repo's [Actions](https://github.com/roger0426/quota-warmer/actions) tab (you need to be signed in to GitHub) and download the `QuotaWarmer-<commit>` artifact.
+2. Unzip it until you have **QuotaWarmer.app**, and drag it to **Applications**.
+3. Clear the quarantine flag (below), then launch it.
+
+Or [build it yourself](#build-from-source).
+
+### First launch (Gatekeeper)
+
+QuotaWarmer is ad-hoc signed but **not Apple-notarized**, so macOS quarantines it on
+download. Clear the quarantine once after installing:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/QuotaWarmer.app"
+```
+
+…or right-click **QuotaWarmer.app** in Applications and choose **Open** the first time.
 
 ## How this fork differs from upstream
 
@@ -66,24 +226,7 @@ By default it only **monitors**: it watches live quota snapshots and shows each 
 
 Unchanged from upstream, and still worth knowing: Keychain reads without a prompt, Morning pre-warm needs administrator rights, local transcripts are read for cost estimates, and the Codex reset-credit feature. All of these are covered under Risks.
 
-## Risks (read before installing)
-
-This app runs with your user account's full permissions and handles the credentials of two paid services. Know what it does before you install it:
-
-- **It reads your Claude Code and Codex login tokens.** Claude's comes from the Keychain item `Claude Code-credentials` (or `CLAUDE_CODE_OAUTH_TOKEN`, or `~/.claude/.credentials.json`); Codex's from `~/.codex/auth.json` or the Keychain item `Codex Auth`. Keychain reads go through `/usr/bin/security`, which Claude Code's item already trusts, so **macOS shows no prompt**. Any program running as you can do the same; this app does not make that worse, but you will not see a dialog telling you it happened.
-- **It calls private, undocumented endpoints** with those tokens: `api.anthropic.com/api/oauth/usage` and `chatgpt.com/backend-api/wham/usage`. They can change or disappear without notice, and whether calling them, or sending automatic warm-ups, is allowed under Anthropic's and OpenAI's terms has not been checked. Use it at your own risk; if you are unsure, leave every tool on **Monitor** (which only reads quota) or **Off**.
-- **Warm-ups spend your quota.** Auto-warm runs your own logged-in CLI once per fresh window, a small request on a cheap model. If the CLI changes and the isolation stops working, a warm-up can cost more; History flags unusually large warm-ups, but check it from time to time.
-- **It reads your full local transcripts** (`~/.claude/projects/*/*.jsonl`, `~/.codex/sessions/**/*.jsonl`) to estimate cost. Nothing from them leaves your Mac, but the app can see everything you have typed into either CLI.
-- **The warm-up runs through a login shell** (`zsh -lc`), so your `~/.zprofile` and similar files are loaded each time.
-- **Morning pre-warm (off by default) runs as root** to set a daily `pmset repeat wakeorpoweron` schedule, which changes your Mac's system-wide wake schedule. Turning the feature off removes it; to check by hand, run `pmset -g sched`, and `sudo pmset repeat cancel` clears it.
-- **Codex reset credits**: the app can show and, only after you confirm, spend a Codex reset credit. Spending one cannot be undone.
-- **The build is ad-hoc signed and not notarized by Apple.** macOS cannot vouch for who built it, and you must clear the quarantine flag to open it. Only install a build from someone you trust, or build it yourself from this repository.
-- **The repository includes AI agent configuration** (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/`, `.agents/`) inherited from upstream. Claude Code or Codex loads it automatically when you open the repo; read it first if you work on the code with an agent.
-- **Shortcuts and the URL scheme**: any web page can open a `quotawarmer://` link, so links are limited to opening the panel and refreshing quota. The *Warm Up Now* and *Set Mode* Shortcuts actions can change behaviour, so only run Shortcuts you trust.
-
-QuotaWarmer never bypasses or raises your limits and never uploads your credentials anywhere except the two providers' own servers.
-
-## How It Works
+## How it works
 
 Claude Code and Codex CLI use rolling quota windows. If a window starts only when you remember to open the CLI, part of the available time can be wasted.
 
@@ -109,42 +252,6 @@ These logs help the UI show context, but stale local activity does not trigger a
 
 Token costs shown in the popover are estimates using public API-equivalent rates, not actual Claude or ChatGPT subscription charges. A period containing an unknown or unpriced model is marked unavailable instead of being reported as `$0.00`.
 
-## Requirements
-
-| Dependency | Requirement |
-| --- | --- |
-| macOS | 14.0 Sonoma or later |
-| Xcode | 16+ for local builds |
-| Claude Code | Installed and available on your shell `PATH` |
-| Codex CLI | Installed and available on your shell `PATH` |
-
-QuotaWarmer shows setup guidance on first launch if a required CLI is missing.
-
-## Install
-
-This fork has no releases or Homebrew cask yet. The upstream cask installs upstream's app, not this one.
-
-### Test build from CI
-
-Every push builds an ad-hoc signed `QuotaWarmer.zip`, kept for 14 days:
-
-1. Open a green run of the **CI** workflow in this repo's [Actions](https://github.com/roger0426/quota-warmer/actions) tab (you need to be signed in to GitHub) and download the `QuotaWarmer-<commit>` artifact.
-2. Unzip it until you have **QuotaWarmer.app**, and drag it to **Applications**.
-3. Clear the quarantine flag (below), then launch it.
-
-Or [build it yourself](#build-from-source).
-
-### First launch (Gatekeeper)
-
-QuotaWarmer is ad-hoc signed but **not Apple-notarized**, so macOS quarantines it on
-download. Clear the quarantine once after installing:
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/QuotaWarmer.app"
-```
-
-…or right-click **QuotaWarmer.app** in Applications and choose **Open** the first time.
-
 ## Statusline
 
 After every successful quota check, QuotaWarmer writes the live quota to
@@ -165,6 +272,9 @@ Install the script from a clone of this repository (read it first; it is short):
 ```bash
 mkdir -p ~/.local/bin && cp scripts/quotawarmer-statusline.sh ~/.local/bin/ && chmod +x ~/.local/bin/quotawarmer-statusline.sh
 ```
+
+<details>
+<summary><b>Claude Code, tmux and starship setup</b></summary>
 
 **Claude Code** — add to `~/.claude/settings.json`:
 
@@ -192,6 +302,8 @@ command = "~/.local/bin/quotawarmer-statusline.sh --only claude"
 when = true
 format = "[$output]($style) "
 ```
+
+</details>
 
 Options: `--only claude,codex.work` (tools or account ids), `--pinned` (accounts pinned to the
 menu bar), `--weekly` (append `wk 31%`), `--mode used|remaining` (override the app setting),
@@ -252,11 +364,16 @@ Run the regression suites (the same command CI runs):
 swift test
 ```
 
+<details>
+<summary>What the regression suites cover</summary>
+
 The suites live in `Tests/RegressionTests/`:
 
 - `Tests/RegressionTests/quota-extractor-regression.swift` — quota parsing, warm-up commands, cost estimates
 - `Tests/RegressionTests/quota-display-regression.swift` — left/used display, bar colors, menu-bar text, theme cycle, wake-time input, `quotawarmer://` URL parsing, hotkey spec
 - `Tests/RegressionTests/accounts-history-regression.swift` — multi-account identity, quota history, the `status.json` export, migration from upstream's bundle ID
+
+</details>
 
 ## Project Structure
 
