@@ -147,7 +147,7 @@ final class QuotaProvider: QuotaProviding {
             )
         }
 
-        let url = URL(string: "https://api.anthropic.com/api/oauth/usage")!
+        let url = URL(string: "https://api.anthropic.com/api/oauth/usage?cedar_ember=1")!
         do {
             let payload = try await requestJSON(url: url, credential: credential)
             return try requireRecognizedMetrics(
@@ -206,7 +206,46 @@ final class QuotaProvider: QuotaProviding {
             let title = (item["title"] as? String) ?? "Rate limit reset"
             return ResetCredit(id: id, title: title, expiresAt: expiry)
         }
-        .sorted { $0.expiresAt < $1.expiresAt }
+        .sorted { ($0.expiresAt ?? .distantFuture) < ($1.expiresAt ?? .distantFuture) }
+    }
+
+    /// Parses Claude's `cedar_ember` block from `/api/oauth/usage?cedar_ember=1`:
+    /// only active (`!paused`), unredeemed (`resets_left > 0`), unexpired grants,
+    /// soonest expiry first (non-expiring last).
+    static func parseClaudeResetCredits(_ payload: Any, now: Date = Date()) -> [ResetCredit] {
+        guard let root = payload as? [String: Any],
+              let cedar = root["cedar_ember"] as? [String: Any],
+              (cedar["eligible"] as? Bool) == true,
+              let grants = cedar["grants"] as? [[String: Any]] else { return [] }
+        let withFraction = ISO8601DateFormatter()
+        withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        return grants.compactMap { item -> ResetCredit? in
+            let left = (item["resets_left"] as? NSNumber)?.intValue ?? 0
+            guard left > 0 else { return nil }
+            if (item["paused"] as? Bool) == true { return nil }
+            var expiry: Date?
+            if let raw = item["ends_at"] as? String, !raw.isEmpty {
+                guard let parsed = withFraction.date(from: raw) ?? plain.date(from: raw),
+                      parsed > now else { return nil }
+                expiry = parsed
+            }
+            let rawLabel = (item["label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let title: String
+            if !rawLabel.isEmpty {
+                title = rawLabel
+            } else {
+                switch item["type"] as? String {
+                case "full": title = "Full reset"
+                case "weekly": title = "Weekly reset"
+                case "session": title = "Session reset"
+                default: title = "Rate limit reset"
+                }
+            }
+            let id = (item["id"] as? String) ?? title
+            return ResetCredit(id: id, title: title, expiresAt: expiry, count: left)
+        }
+        .sorted { ($0.expiresAt ?? .distantFuture) < ($1.expiresAt ?? .distantFuture) }
     }
 
     /// POST `wham/rate-limit-reset-credits/consume` (shape taken from the Codex CLI:
@@ -355,14 +394,15 @@ final class QuotaProvider: QuotaProviding {
     /// every poll, the dedup `rawWindowKey` is keyed on a stable "idle" marker
     /// instead of the moving timestamp. A populated `five_hour` still parses
     /// through the generic path.
-    func claudeSnapshot(payload: Any, source: String, corroboratingSource: String?, message: String?) -> QuotaSnapshot {
+    func claudeSnapshot(payload: Any, source: String, corroboratingSource: String?, message: String?, now: Date = Date()) -> QuotaSnapshot {
+        let credits = Self.parseClaudeResetCredits(payload, now: now)
         let base = snapshot(
             tool: .claude,
             source: source,
             corroboratingSource: corroboratingSource,
             payload: payload,
             message: message
-        )
+        ).withResetCredits(credits)
         // No usable 5h window when either the slot is an explicit `null`, or the
         // API returns a *populated* `five_hour` with no `resets_at` (e.g. right
         // after a window expires, or before the first request of a window: it
@@ -383,7 +423,7 @@ final class QuotaProvider: QuotaProviding {
             name: "5h",
             usedPercent: 0,
             remainingPercent: 1,
-            resetAt: Date().addingTimeInterval(ToolID.claude.windowDuration),
+            resetAt: now.addingTimeInterval(ToolID.claude.windowDuration),
             detail: nil,
             context: "5h idle window",
             isIdle: true
@@ -397,7 +437,8 @@ final class QuotaProvider: QuotaProviding {
             weekly: base.weekly,
             extras: base.extras,
             rawWindowKey: [base.primarySource, "idle"].joined(separator: "|"),
-            message: base.message
+            message: base.message,
+            resetCredits: credits
         )
     }
 

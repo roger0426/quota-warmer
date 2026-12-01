@@ -49,6 +49,10 @@ enum DS {
         static let surface     = Color(light: 0xFFFFFF, dark: 0xFFFFFF, lightAlpha: 0.66, darkAlpha: 0.075)  // grouped sections (iStat-style cards)
         static let surfaceHigh = Color(light: 0x000000, dark: 0xFFFFFF, lightAlpha: 0.055, darkAlpha: 0.09)  // quiet button / segmented fill
         static let track       = Color(light: 0x000000, dark: 0xFFFFFF, lightAlpha: 0.09, darkAlpha: 0.11)   // gauge track (no data)
+        /// Alternating shaded bands for reset windows on the hover Usage chart.
+        static let windowBandDark  = Color(light: 0x0F172A, dark: 0xFFFFFF, lightAlpha: 0.11, darkAlpha: 0.10)
+        static let windowBandLight = Color(light: 0x0F172A, dark: 0xFFFFFF, lightAlpha: 0.04, darkAlpha: 0.035)
+        static let windowResetLine = Color(light: 0x0F172A, dark: 0xFFFFFF, lightAlpha: 0.25, darkAlpha: 0.24)
         static let ink         = Color(light: 0x0F172A, dark: 0xF1F3F6)   // selected indicator
         /// Opaque text on an `ink` fill (selected chips, prominent buttons).
         static let onInk       = Color(light: 0xFFFFFF, dark: 0x1C1D21)

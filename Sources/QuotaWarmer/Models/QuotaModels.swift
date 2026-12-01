@@ -365,11 +365,20 @@ struct TokenUsageSummary: Equatable {
     }
 }
 
-/// A banked, expiring "reset my rate limits" grant (Codex `rate-limit-reset-credits`).
+/// A banked, expiring "reset my rate limits" grant (Codex `rate-limit-reset-credits`,
+/// Claude `cedar_ember.grants`).
 struct ResetCredit: Equatable {
     let id: String
     let title: String
-    let expiresAt: Date
+    let expiresAt: Date?
+    let count: Int
+
+    init(id: String, title: String, expiresAt: Date?, count: Int = 1) {
+        self.id = id
+        self.title = title
+        self.expiresAt = expiresAt
+        self.count = count
+    }
 }
 
 struct QuotaSnapshot {

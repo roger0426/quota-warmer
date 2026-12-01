@@ -34,6 +34,7 @@ struct SettingsTabView: View {
     @AppStorage(QuotaDisplay.colorfulBarsKey) private var colorfulBars: Bool = true
     @AppStorage(QuotaUsageLevel.warningPercentKey) private var warningPercent: Int = QuotaUsageLevel.defaultWarningPercent
     @AppStorage(QuotaDisplay.menuBarStyleKey) private var menuBarStyleRaw = QuotaDisplay.MenuBarStyle.gauge.rawValue
+    @AppStorage(AppSettings.Key.showResetCreditUseButton) private var showResetCreditUseButton = AppSettings.defaultShowResetCreditUseButton
     @State private var language = AppLanguage.stored()
     @AppStorage(AppearanceMode.defaultsKey) private var appearanceRaw = AppearanceMode.system.rawValue
 
@@ -153,6 +154,14 @@ struct SettingsTabView: View {
                     }
                     // The widget reads the threshold from status.json.
                     .onChange(of: warningPercent) { appState.quota.exportStatus() }
+
+                    Divider().background(DS.C.border).padding(.leading, 36)
+
+                    row(icon: "arrow.counterclockwise.circle", title: "Show Reset Use Button",
+                        subtitle: "Show the Use button on banked resets (off: redeem in the provider's app)") {
+                        Toggle(isOn: $showResetCreditUseButton) { Text("Show Reset Use Button") }.labelsHidden()
+                            .toggleStyle(.switch).scaleEffect(0.75).tint(DS.C.green)
+                    }
                 }
 
                 group("SHORTCUTS", in: .shortcuts) {

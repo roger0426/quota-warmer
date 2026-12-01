@@ -71,6 +71,8 @@ struct AppSettings: @unchecked Sendable {
         static let detailHistoryRange = "detailHistoryRange"
         /// Selected page of the standalone Settings window.
         static let settingsWindowPane = "settingsWindowPane"
+        /// Show the Use button on banked resets in the main panel (default off).
+        static let showResetCreditUseButton = "showResetCreditUseButton"
 
         // Hotkey
         static let globalHotKeyEnabled = "globalHotKeyEnabled"
@@ -108,6 +110,7 @@ struct AppSettings: @unchecked Sendable {
     static let defaultMorningMinute = 0
     static let defaultMorningWeekdaysOnly = true
     static let defaultRateLimitGuard = true
+    static let defaultShowResetCreditUseButton = false
 
     // MARK: Schema
 

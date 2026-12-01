@@ -3,6 +3,7 @@ import SwiftUI
 struct MainTabView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppSettings.Key.showResetCreditUseButton) private var showResetCreditUseButton = AppSettings.defaultShowResetCreditUseButton
     // Session-only display state — never persisted, so every popover open
     // starts with both provider sections expanded (empty = nothing collapsed).
     @State private var collapsedTools: Set<ProviderID> = []
@@ -175,7 +176,13 @@ struct MainTabView: View {
                     Rectangle()
                         .fill(DS.C.borderSoft)
                         .frame(height: 1)
-                    ResetCreditsRow(credits: credits, now: Date()) { await appState.useResetCredit($0, for: tool) }
+                    ResetCreditsRow(
+                        credits: credits,
+                        now: Date(),
+                        onUse: (showResetCreditUseButton && tool.kind == .codex)
+                            ? { await appState.useResetCredit($0, for: tool) }
+                            : nil
+                    )
                 }
                 if state.mode == .autoWarm {
                     // Only when something needs the user; the routine

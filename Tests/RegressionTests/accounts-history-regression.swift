@@ -88,6 +88,7 @@ struct AccountsHistoryRegression {
             (K.confirmedWarmupResetAt("claude"), "confirmedWarmupResetAt.claude"),
             (K.lastMorningWarmDay("claude"), "lastMorningWarmDay.claude"),
             (K.warmupModel("claude.work"), "warmupModel.claude.work"),
+            (K.showResetCreditUseButton, "showResetCreditUseButton"),
         ]
         for (actual, expected) in pinned { expect(actual, expected, "settings key \(expected)") }
 
@@ -330,6 +331,33 @@ struct AccountsHistoryRegression {
 
         let empty = UsageHistory.stats(samples: [], windows: [])
         check(empty.averagePeak == nil && empty.latestWeekly == nil, "no data gives no averages")
+
+        // Reset window bands (hover Usage chart): 5h bands alternate parity and omit idle gaps.
+        let chartNow = secondReset.addingTimeInterval(2 * 3600) // 2h into an open 3rd window
+        let thirdReset = secondReset.addingTimeInterval(duration)
+        let bands5h = UsageHistory.fiveHourBands(
+            from: samples,
+            duration: duration,
+            span: 24 * 3600,
+            now: chartNow,
+            currentResetAt: thirdReset
+        )
+        expect(bands5h.count, 3, "fiveHourBands keeps both sampled windows plus current active window")
+        expect(bands5h.map(\.parity), [0, 1, 0], "fiveHourBands alternates parity")
+        check(bands5h[0].showsResetBoundary && bands5h[1].showsResetBoundary && !bands5h[2].showsResetBoundary,
+              "showsResetBoundary is true only for resets at or before now")
+        check(bands5h[0].endFraction < bands5h[1].startFraction, "idle gap between windows stays unshaded")
+
+        // Weekly bands step back by 7 days from the upcoming weekly reset.
+        let weekDur: TimeInterval = 7 * 86400
+        let nextWeekly = chartNow.addingTimeInterval(2 * 86400)
+        let bands14d = UsageHistory.weeklyBands(currentResetAt: nextWeekly, duration: weekDur, span: 14 * 86400, now: chartNow)
+        expect(bands14d.count, 3, "14d range spanning two past resets plus current week yields 3 bands")
+        expect(bands14d.map(\.parity), [0, 1, 0], "weeklyBands alternates parity")
+        check(bands14d[0].showsResetBoundary && bands14d[1].showsResetBoundary && !bands14d[2].showsResetBoundary,
+              "weeklyBands marks only resets inside the visible past")
+        check(UsageHistory.weeklyBands(currentResetAt: nil, duration: weekDur, span: 14 * 86400, now: chartNow).isEmpty,
+              "weeklyBands returns empty when weekly reset is unknown")
     }
 
     static func testSampleSpacing() {

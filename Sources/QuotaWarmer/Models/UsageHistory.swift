@@ -91,6 +91,20 @@ struct DailyPeak: Equatable {
     let windows: Int
 }
 
+/// One shaded reset window slice on the hover Usage chart, positioned in [0, 1]
+/// across the displayed `[start, end]` span.
+struct ResetWindowBand: Identifiable, Equatable {
+    let id: Date
+    let startFraction: Double
+    let endFraction: Double
+    let resetAt: Date
+    /// True when `resetAt` falls inside `(start, end]`, so a boundary line and
+    /// timestamp can be drawn at `endFraction`.
+    let showsResetBoundary: Bool
+    /// Alternates 0 / 1 across consecutive windows so adjacent windows contrast.
+    let parity: Int
+}
+
 /// Totals shown in the History tab's stat row.
 struct UsageHistoryStats: Equatable {
     let windowCount: Int
@@ -145,6 +159,79 @@ enum UsageHistory {
         }
         flush()
         return result
+    }
+
+    /// Alternating 5-hour window bands covering `[now - span, now]` for the hover
+    /// Usage chart. Idle gaps between windows produce no band.
+    static func fiveHourBands(
+        from samples: [QuotaSample],
+        duration: TimeInterval,
+        span: TimeInterval,
+        now: Date,
+        currentResetAt: Date? = nil,
+        tolerance: TimeInterval = 15 * 60
+    ) -> [ResetWindowBand] {
+        guard duration > 0, span > 0 else { return [] }
+        let start = now.addingTimeInterval(-span)
+        var resets = windows(from: samples, duration: duration, tolerance: tolerance).map(\.resetAt)
+        if let current = currentResetAt,
+           current > start,
+           current.addingTimeInterval(-duration) < now,
+           !resets.contains(where: { abs($0.timeIntervalSince(current)) <= tolerance }) {
+            resets.append(current)
+        }
+        let visible = resets
+            .filter { $0 > start && $0.addingTimeInterval(-duration) < now }
+            .sorted()
+        return visible.enumerated().map { index, resetAt in
+            let winStart = resetAt.addingTimeInterval(-duration)
+            let sFrac = min(max(winStart.timeIntervalSince(start) / span, 0), 1)
+            let eFrac = min(max(resetAt.timeIntervalSince(start) / span, 0), 1)
+            return ResetWindowBand(
+                id: resetAt,
+                startFraction: sFrac,
+                endFraction: eFrac,
+                resetAt: resetAt,
+                showsResetBoundary: resetAt > start && resetAt <= now,
+                parity: index % 2
+            )
+        }
+    }
+
+    /// Alternating weekly window bands covering `[now - span, now]` derived from
+    /// the account's recurring weekly reset cadence.
+    static func weeklyBands(
+        currentResetAt: Date?,
+        duration: TimeInterval,
+        span: TimeInterval,
+        now: Date
+    ) -> [ResetWindowBand] {
+        guard var cursor = currentResetAt, duration > 0, span > 0 else { return [] }
+        let start = now.addingTimeInterval(-span)
+        while cursor <= now {
+            cursor = cursor.addingTimeInterval(duration)
+        }
+        var resets: [Date] = []
+        while cursor > start {
+            if cursor.addingTimeInterval(-duration) < now {
+                resets.append(cursor)
+            }
+            cursor = cursor.addingTimeInterval(-duration)
+        }
+        resets.reverse()
+        return resets.enumerated().map { index, resetAt in
+            let winStart = resetAt.addingTimeInterval(-duration)
+            let sFrac = min(max(winStart.timeIntervalSince(start) / span, 0), 1)
+            let eFrac = min(max(resetAt.timeIntervalSince(start) / span, 0), 1)
+            return ResetWindowBand(
+                id: resetAt,
+                startFraction: sFrac,
+                endFraction: eFrac,
+                resetAt: resetAt,
+                showsResetBoundary: resetAt > start && resetAt <= now,
+                parity: index % 2
+            )
+        }
     }
 
     static func stats(samples: [QuotaSample], windows: [QuotaWindowSummary]) -> UsageHistoryStats {

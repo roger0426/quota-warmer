@@ -10539,6 +10539,28 @@
         }
       }
     },
+    "Show Reset Use Button": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Reset Use Button"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıfırlama Kullan Düğmesini Göster"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示重置「使用」按鈕"
+          }
+        }
+      }
+    },
     "Show Stats": {
       "localizations": {
         "en": {
@@ -10623,6 +10645,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示更多（還有 %lld 筆）"
+          }
+        }
+      }
+    },
+    "Show the Use button on banked resets (off: redeem in the provider's app)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the Use button on banked resets (off: redeem in the provider's app)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biriken sıfırlamalarda Kullan düğmesini göster (kapalı: sağlayıcının uygulamasında kullanın)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在可用重置上顯示「使用」按鈕（關閉時請至各服務介面操作）"
           }
         }
       }

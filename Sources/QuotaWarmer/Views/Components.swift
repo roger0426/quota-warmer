@@ -92,17 +92,21 @@ struct UsageBar: View {
     }
 }
 
-/// Banked, expiring rate-limit resets (Codex). Count on the header line, then one
-/// line per grant with its expiry, soonest first. Each line has a two-step button:
-/// "Use" arms it ("Sure?", auto-disarms after a few seconds), a second tap redeems.
+/// Banked, expiring rate-limit resets (Codex and Claude). When `onUse` is
+/// provided (controlled by the Settings toggle), each line gets a two-step
+/// confirm button ("Use" → "Sure?"). Otherwise it is display-only.
 struct ResetCreditsRow: View {
     var credits: [ResetCredit]
     var now: Date
-    var onUse: (ResetCredit) async -> String?
+    var onUse: ((ResetCredit) async -> String?)? = nil
 
     @State private var armedID: String?
     @State private var busyID: String?
     @State private var errorText: String?
+
+    private var totalCount: Int {
+        credits.reduce(0) { $0 + max(1, $1.count) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -111,20 +115,30 @@ struct ResetCreditsRow: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(DS.C.text)
                 Spacer(minLength: 8)
-                Text("\(credits.count) available")
+                Text("\(totalCount) available")
                     .font(DS.mono(11, weight: .semibold))
                     .foregroundStyle(DS.C.textSub)
             }
             ForEach(credits, id: \.id) { credit in
-                HStack(spacing: 8) {
-                    Text(credit.expiresAt.formatted(.dateTime.month(.abbreviated).day()))
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(DS.C.textSub)
-                    Text("expires in \(quotaDurationText(max(0, Int(credit.expiresAt.timeIntervalSince(now)))))")
-                        .font(.system(size: 10))
-                        .foregroundStyle(DS.C.textMuted)
-                    Spacer(minLength: 8)
-                    useButton(credit)
+                HStack(spacing: 6) {
+                    Text(verbatim: credit.count > 1 ? "\(credit.title) ×\(credit.count)" : credit.title)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(DS.C.text)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 1.5)
+                        .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(DS.C.surfaceHigh))
+                    if let expiresAt = credit.expiresAt {
+                        Text(expiresAt.formatted(.dateTime.month(.abbreviated).day()))
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(DS.C.textSub)
+                        Text("expires in \(quotaDurationText(max(0, Int(expiresAt.timeIntervalSince(now)))))")
+                            .font(.system(size: 10))
+                            .foregroundStyle(DS.C.textMuted)
+                    }
+                    Spacer(minLength: 4)
+                    if let onUse {
+                        useButton(credit, onUse: onUse)
+                    }
                 }
             }
             if let errorText {
@@ -136,7 +150,7 @@ struct ResetCreditsRow: View {
         }
     }
 
-    private func useButton(_ credit: ResetCredit) -> some View {
+    private func useButton(_ credit: ResetCredit, onUse: @escaping (ResetCredit) async -> String?) -> some View {
         let busy = busyID == credit.id
         let armed = armedID == credit.id
         return Button {

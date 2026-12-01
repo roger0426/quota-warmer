@@ -290,42 +290,165 @@ struct ProviderDetailView: View {
     // MARK: Usage over a chosen range
 
     private var historySection: some View {
-        let buckets = HourBucket.make(samples, span: range.seconds, count: range.bucketCount, now: Date())
+        let now = Date()
+        let buckets = HourBucket.make(samples, span: range.seconds, count: range.bucketCount, now: now)
         let peak = buckets.compactMap(\.session).max()
-        return VStack(alignment: .leading, spacing: 6) {
+        let bands: [ResetWindowBand] = range.showsWeeklyBands
+            ? UsageHistory.weeklyBands(
+                currentResetAt: state.weeklyMetric?.resetAt,
+                duration: tool.weeklyWindowDuration,
+                span: range.seconds,
+                now: now
+            )
+            : UsageHistory.fiveHourBands(
+                from: samples,
+                duration: tool.windowDuration,
+                span: range.seconds,
+                now: now,
+                currentResetAt: state.primaryMetric?.isIdleFiveHourWindow == true ? nil : state.resetAt
+            )
+        let hasBands = !bands.isEmpty
+        return VStack(alignment: .leading, spacing: 5) {
             HStack {
                 DetailSectionTitle(title: "Usage", value: peak.map { String(localized: "peak \(Int(($0 * 100).rounded()))%") })
                 rangeMenu
             }
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(buckets) { bucket in
-                    ZStack(alignment: .bottom) {
-                        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                            .fill(DS.C.track)
-                        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                            .fill(barColor(used: bucket.session ?? 0))
-                            .frame(height: 44 * (bucket.session ?? 0))
-                        if let weekly = bucket.weekly {
-                            // Weekly level as a white tick with a dark
-                            // outline, so it reads on light and dark.
-                            Rectangle()
-                                .fill(DS.C.knob)
-                                .frame(height: 2)
-                                .overlay(Rectangle().strokeBorder(DS.C.knobStroke, lineWidth: 0.5))
-                                .offset(y: -44 * weekly + 1)
-                        }
-                    }
-                    .frame(height: 44)
-                    .frame(maxWidth: .infinity)
+            ZStack(alignment: .bottom) {
+                if hasBands {
+                    resetBandsLayer(bands)
                 }
+                HStack(alignment: .bottom, spacing: 2) {
+                    ForEach(buckets) { bucket in
+                        ZStack(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                                .fill(hasBands ? .clear : DS.C.track)
+                            RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                                .fill(barColor(used: bucket.session ?? 0))
+                                .frame(height: 44 * (bucket.session ?? 0))
+                            if let weekly = bucket.weekly {
+                                // Weekly level as a white tick with a dark
+                                // outline, so it reads on light and dark.
+                                Rectangle()
+                                    .fill(DS.C.knob)
+                                    .frame(height: 2)
+                                    .overlay(Rectangle().strokeBorder(DS.C.knobStroke, lineWidth: 0.5))
+                                    .offset(y: -44 * weekly + 1)
+                            }
+                        }
+                        .frame(height: 44)
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .frame(height: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+            if hasBands {
+                resetAxis(bands)
             }
             HStack(spacing: 10) {
                 legend(barColor(used: 0), "<\(clampedWarning)%")
                 legend(barColor(used: 1), "≥\(clampedWarning)%")
                 legend(DS.C.knob, "Weekly used", outlined: true)
+                if hasBands {
+                    bandLegend(range.showsWeeklyBands ? "Weekly" : "5h")
+                }
                 Spacer()
-                Text("now").font(.system(size: 9)).foregroundStyle(DS.C.textMuted)
+                if !hasBands {
+                    Text("now").font(.system(size: 9)).foregroundStyle(DS.C.textMuted)
+                }
             }
+        }
+    }
+
+    private func resetBandsLayer(_ bands: [ResetWindowBand]) -> some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack(alignment: .topLeading) {
+                ForEach(bands) { band in
+                    let x = band.startFraction * w
+                    let bw = max(0, (band.endFraction - band.startFraction) * w)
+                    Rectangle()
+                        .fill(band.parity == 0 ? DS.C.windowBandDark : DS.C.windowBandLight)
+                        .frame(width: bw, height: h)
+                        .offset(x: x)
+                    if band.showsResetBoundary {
+                        Path { path in
+                            let bx = band.endFraction * w
+                            path.move(to: CGPoint(x: bx, y: 0))
+                            path.addLine(to: CGPoint(x: bx, y: h))
+                        }
+                        .stroke(DS.C.windowResetLine, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func resetAxis(_ bands: [ResetWindowBand]) -> some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let boundaries = visibleResetLabels(for: bands, width: w)
+            ZStack(alignment: .topLeading) {
+                ForEach(boundaries, id: \.band.id) { item in
+                    Text(verbatim: item.label)
+                        .font(DS.mono(8.5))
+                        .foregroundStyle(DS.C.textMuted)
+                        .fixedSize()
+                        .position(x: item.x, y: 6)
+                }
+                Text("now")
+                    .font(.system(size: 8.5))
+                    .foregroundStyle(DS.C.textMuted)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .frame(height: 12)
+    }
+
+    private func visibleResetLabels(for bands: [ResetWindowBand], width: CGFloat) -> [(band: ResetWindowBand, x: CGFloat, label: String)] {
+        let minGap: CGFloat
+        if range.showsWeeklyBands {
+            minGap = 44
+        } else if range == .days3 {
+            minGap = 54
+        } else {
+            minGap = 34
+        }
+        let rightLimit = width - 24
+        var kept: [(band: ResetWindowBand, x: CGFloat, label: String)] = []
+        var lastX: CGFloat = rightLimit + minGap
+        for band in bands.reversed() where band.showsResetBoundary {
+            let rawX = band.endFraction * width
+            let x = min(max(rawX, 16), rightLimit)
+            guard lastX - x >= minGap else { continue }
+            kept.append((band, x, resetBoundaryLabel(band.resetAt)))
+            lastX = x
+        }
+        return kept.reversed()
+    }
+
+    private func resetBoundaryLabel(_ date: Date) -> String {
+        if range.showsWeeklyBands {
+            return date.formatted(.dateTime.month(.abbreviated).day())
+        }
+        if range == .days3 {
+            return date.formatted(.dateTime.month(.defaultDigits).day().hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        }
+        return date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+    }
+
+    private func bandLegend(_ text: LocalizedStringKey) -> some View {
+        HStack(spacing: 4) {
+            HStack(spacing: 0) {
+                Rectangle().fill(DS.C.windowBandDark)
+                Rectangle().fill(DS.C.windowBandLight)
+            }
+            .frame(width: 10, height: 7)
+            .clipShape(RoundedRectangle(cornerRadius: 2))
+            .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(DS.C.border, lineWidth: 0.5))
+            Text(text).font(.system(size: 9)).foregroundStyle(DS.C.textSub)
         }
     }
 
@@ -462,6 +585,9 @@ enum DetailHistoryRange: String, CaseIterable, Identifiable {
     /// Bars across the chart: one per 5-minute reading for short ranges,
     /// at most 48 so each stays wide enough to see.
     var bucketCount: Int { min(48, max(12, Int(seconds / 300))) }
+
+    /// 3 days and under show 5-hour reset windows; 7 days and up show weekly windows.
+    var showsWeeklyBands: Bool { seconds >= 7 * 86400 }
 
     var label: String {
         switch self {

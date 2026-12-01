@@ -226,6 +226,46 @@ access_token=private-value
                 "Consume with windows_reset > 0 should succeed")
         require((try? QuotaProvider.parseConsumeResult(["code": "no_credit", "credit": NSNull(), "windows_reset": 0])) == nil,
                 "Consume no_credit should throw")
+
+        // Claude banked resets (`cedar_ember` on `/api/oauth/usage?cedar_ember=1`):
+        // keep eligible + unpaused + resets_left > 0 + unexpired, soonest expiry first (no-expiry last).
+        let claudeNow = Date(timeIntervalSince1970: 1_796_000_000) // 2026-11-30
+        let claudeCreditsPayload: [String: Any] = [
+            "five_hour": ["utilization": 12.0, "resets_at": "2026-12-01T00:00:00Z"],
+            "seven_day": ["utilization": 20.0, "resets_at": "2026-12-06T00:00:00Z"],
+            "cedar_ember": [
+                "eligible": true,
+                "grants": [
+                    ["id": "no-exp", "label": "", "type": "weekly", "resets_left": 1, "paused": false, "ends_at": NSNull()],
+                    ["id": "soon", "label": "Full reset", "type": "full", "resets_left": 2, "paused": false, "ends_at": "2026-12-10T00:00:00Z"],
+                    ["id": "paused", "label": "Full reset", "type": "full", "resets_left": 1, "paused": true, "ends_at": "2026-12-05T00:00:00Z"],
+                    ["id": "empty", "label": "Full reset", "type": "full", "resets_left": 0, "paused": false, "ends_at": "2026-12-05T00:00:00Z"],
+                    ["id": "expired", "label": "Full reset", "type": "full", "resets_left": 1, "paused": false, "ends_at": "2026-11-01T00:00:00Z"],
+                ]
+            ]
+        ]
+        let claudeCredits = QuotaProvider.parseClaudeResetCredits(claudeCreditsPayload, now: claudeNow)
+        require(claudeCredits.map(\.id) == ["soon", "no-exp"], "Claude reset credits should filter and sort soonest-expiring first")
+        require(claudeCredits.first?.count == 2, "Claude reset credit should keep resets_left count")
+        require(claudeCredits.last?.title == "Weekly reset", "Claude reset credit should fall back to type when label is empty")
+        require(claudeCredits.last?.expiresAt == nil, "Claude reset credit should allow nil ends_at")
+
+        let claudeWithReset = provider.claudeSnapshot(payload: claudeCreditsPayload, source: "test", corroboratingSource: nil, message: nil, now: claudeNow)
+        require(claudeWithReset.resetCredits.map(\.id) == ["soon", "no-exp"], "claudeSnapshot should attach parsed resetCredits")
+
+        var claudeIdleWithResetPayload = claudeCreditsPayload
+        claudeIdleWithResetPayload["five_hour"] = NSNull()
+        let claudeIdleWithReset = provider.claudeSnapshot(payload: claudeIdleWithResetPayload, source: "test", corroboratingSource: nil, message: nil, now: claudeNow)
+        require(claudeIdleWithReset.fiveHour?.isIdle == true, "Idle Claude payload should still produce idle 5h metric")
+        require(claudeIdleWithReset.resetCredits.map(\.id) == ["soon", "no-exp"], "Idle claudeSnapshot should preserve resetCredits")
+
+        let ineligiblePayload: [String: Any] = [
+            "cedar_ember": [
+                "eligible": false,
+                "grants": [["id": "x", "label": "Full reset", "resets_left": 1, "paused": false, "ends_at": "2026-12-10T00:00:00Z"]]
+            ]
+        ]
+        require(QuotaProvider.parseClaudeResetCredits(ineligiblePayload, now: claudeNow).isEmpty, "Ineligible cedar_ember must return no credits")
         require(wham.weekly?.name == "Weekly", "Codex wham secondary window should be weekly")
 
         var whamLaterPayload = whamPayload
