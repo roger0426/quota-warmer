@@ -120,7 +120,7 @@ A separate window (⌘,) with eight pages: **General**, **Accounts** (add or rem
 
 ### Staggered warm-ups
 
-In **Settings → Accounts → Staggered warm-up**, create a group and add accounts in the order you want them to start. Claude and Codex can share a group. Each account can belong to one group. Only accounts already set to Auto-warm participate. No groups are created by default.
+In **Settings → Accounts → Staggered warm-up**, create a group and add accounts in the order you want them to start. Claude, Codex and the default Antigravity account can share a group. You can start with a single account. Spacing takes effect once two members have Auto-warm enabled. Each account can belong to one group. Only accounts already set to Auto-warm participate. No groups are created by default.
 
 - **Optimize** (new group default) estimates how long each account typically lasts before reaching 95% usage. It uses the past 28 days of local History and recalculates on demand, caching scheduling estimates for up to one hour. Each account needs three completed five-hour windows observed in the last hour of the window or at 95% usage. Otherwise the group uses even spacing.
 - **Even** divides the window equally. **Custom** sets each offset from the first participating account in five-minute steps. **Off** keeps the group but disables spacing.

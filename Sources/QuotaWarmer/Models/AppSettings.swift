@@ -224,10 +224,25 @@ struct WarmGroup: Identifiable, Codable, Equatable {
     var minutes: [String: Int] = [:]
     var anchorKey: String { "warmGroup.anchor." + id.uuidString }
 
+    /// Group membership uses existing accounts. Adding another CLI home is
+    /// a separate capability, so single-account tools participate too.
+    static func ungrouped(_ providers: [ProviderID], groups: [WarmGroup]) -> [ProviderID] {
+        let assigned = Set(groups.flatMap(\.members))
+        return providers.filter { !assigned.contains($0.storageKey) }
+    }
+
+    enum CreationBlock { case noAccounts, emptyGroup }
+
+    static func creationBlock(available: [ProviderID], groups: [WarmGroup]) -> CreationBlock? {
+        if available.isEmpty { return .noAccounts }
+        if groups.contains(where: { $0.members.isEmpty }) { return .emptyGroup }
+        return nil
+    }
+
     func active(_ providers: [ProviderID]) -> [ProviderID] {
         guard mode != .off else { return [] }
         return members.compactMap { key in
-            providers.first { $0.storageKey == key && $0.kind.supportsExtraAccounts }
+            providers.first { $0.storageKey == key }
         }
     }
 

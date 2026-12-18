@@ -587,7 +587,15 @@ struct WarmGroupsView: View {
     @State var groups = AppSettings.shared.warmGroups
 
     private var available: [ProviderID] {
-        providers.filter { account in !groups.contains { $0.members.contains(account.storageKey) } }
+        WarmGroup.ungrouped(providers, groups: groups)
+    }
+
+    private var creationHint: LocalizedStringKey? {
+        switch WarmGroup.creationBlock(available: available, groups: groups) {
+        case .noAccounts: return "All accounts are grouped. Remove an account from a group to start another."
+        case .emptyGroup: return "Add an account to the empty group or delete it first."
+        case nil: return nil
+        }
     }
 
     var body: some View {
@@ -603,11 +611,17 @@ struct WarmGroupsView: View {
                 }
             }
             Button {
-                groups.append(WarmGroup())
+                let members = available.count == 1 ? available.map(\.storageKey) : []
+                groups.append(WarmGroup(members: members))
             } label: {
                 Label("New warm-up group", systemImage: "plus")
             }
-            .disabled(available.count < 2 || groups.contains { $0.members.isEmpty })
+            .disabled(creationHint != nil)
+            if let creationHint {
+                Text(creationHint)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .controlSize(.small)
         .font(.system(size: 12))
@@ -658,7 +672,8 @@ private struct WarmGroupEditor: View {
                 }.fixedSize()
             }
             if group.mode != .off && active.count < 2 {
-                Text("Select at least two accounts with Auto-warm enabled.")
+                Text("Spacing starts when two accounts in this group have Auto-warm enabled.")
+                    .foregroundStyle(.secondary)
             } else if group.mode == .optimize {
                 if loading {
                     Text("Reading history…")

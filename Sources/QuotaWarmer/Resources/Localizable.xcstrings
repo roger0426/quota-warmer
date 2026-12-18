@@ -2553,6 +2553,28 @@
         }
       }
     },
+    "Add an account to the empty group or delete it first.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an account to the empty group or delete it first."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce boş gruba bir hesap ekleyin veya grubu silin."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先在空白群組中加入帳號，或刪除空白群組。"
+          }
+        }
+      }
+    },
     "Add back": {
       "localizations": {
         "en": {
@@ -2703,6 +2725,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部"
+          }
+        }
+      }
+    },
+    "All accounts are grouped. Remove an account from a group to start another.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All accounts are grouped. Remove an account from a group to start another."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm hesaplar gruplarda. Yeni grup oluşturmak için bir hesabı grubundan çıkarın."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有帳號都已分組。先將一個帳號移出群組，即可新增群組。"
           }
         }
       }
@@ -10517,28 +10561,6 @@
         }
       }
     },
-    "Select at least two accounts with Auto-warm enabled.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Select at least two accounts with Auto-warm enabled."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otomatik ısıtması açık en az iki hesap seçin."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請選擇至少兩個已開啟自動暖機的帳號。"
-          }
-        }
-      }
-    },
     "Send a warm-up message to %@ now? It uses a small amount of quota.": {
       "localizations": {
         "en": {
@@ -11261,6 +11283,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "間隔"
+          }
+        }
+      }
+    },
+    "Spacing starts when two accounts in this group have Auto-warm enabled.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spacing starts when two accounts in this group have Auto-warm enabled."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu grupta en az iki hesabın otomatik ısıtması açıldığında kademeli ısıtma başlar."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群組中至少兩個帳號開啟自動暖機後，才會開始錯峰。"
           }
         }
       }

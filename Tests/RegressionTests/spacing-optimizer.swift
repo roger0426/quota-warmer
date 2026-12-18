@@ -91,3 +91,53 @@ struct WarmGroupTests {
         #expect(defaults.object(forKey: group.anchorKey) == nil)
     }
 }
+
+struct AntigravityWarmGroupTests {
+    private let claude = ProviderID.default(.claude)
+    private let other = ProviderID(kind: .claude, accountID: "second")
+    private let codex = ProviderID.default(.codex)
+    private let agy = ProviderID.default(.antigravity)
+
+    @Test func creationWithTwoOneOrNoFreeAccounts() {
+        let providers = [claude, other, codex, agy]
+        let first = WarmGroup(members: [claude.id, other.id])
+        let available = WarmGroup.ungrouped(providers, groups: [first])
+        #expect(!agy.kind.supportsExtraAccounts)
+        #expect(available == [codex, agy])
+        #expect(WarmGroup.creationBlock(available: available, groups: [first]) == nil)
+        #expect(WarmGroup.creationBlock(available: available, groups: [first, WarmGroup()]) == .emptyGroup)
+        let single = WarmGroup(members: [codex.id])
+        let last = WarmGroup.ungrouped(providers, groups: [first, single])
+        #expect(last == [agy])
+        #expect(WarmGroup.creationBlock(available: last, groups: [first, single]) == nil)
+        let both = WarmGroup(members: [codex.id, agy.id])
+        let none = WarmGroup.ungrouped(providers, groups: [first, both])
+        #expect(none.isEmpty)
+        #expect(WarmGroup.creationBlock(available: none, groups: [first, both]) == .noAccounts)
+    }
+
+    @Test func mixedGroupRequiresTwoEnabledAccounts() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults)
+        var group = WarmGroup(members: [agy.id])
+        settings.warmGroups = [group]
+        #expect(settings.warmGroups == [group])
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(group.deadline(index: 0, offsets: [0], starts: [nil], duration: 18000,
+                               now: now, defaults: defaults) == nil)
+        #expect(defaults.object(forKey: group.anchorKey) == nil)
+        group.members.append(codex.id)
+        #expect(group.active([agy]) == [agy])
+        let active = group.active([codex, claude, agy])
+        #expect(active == [agy, codex])
+        let offsets = group.offsets(for: active, duration: 18000, optimized: nil)
+        #expect(offsets == [0, 150])
+        #expect(group.deadline(index: 1, offsets: offsets, starts: [now, nil], duration: 18000,
+                               now: now, defaults: defaults) == now.addingTimeInterval(9000))
+        #expect(group.offsets(for: active, duration: 18000, optimized: [0, 90]) == [0, 90])
+        group.mode = .off
+        #expect(group.active(active).isEmpty)
+    }
+}

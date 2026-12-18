@@ -85,7 +85,7 @@ struct SettingsTabView: View {
                 }
 
                 group("STAGGERED WARM-UP", in: .accounts) {
-                    WarmGroupsView(providers: appState.providers.filter { $0.kind.supportsExtraAccounts },
+                    WarmGroupsView(providers: appState.providers,
                                    enabled: Set(appState.providers.filter { appState.state(for: $0).isAutoWarmEnabled }))
                 }
 
