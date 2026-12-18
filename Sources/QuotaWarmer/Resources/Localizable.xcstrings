@@ -2575,6 +2575,28 @@
         }
       }
     },
+    "Add to group": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruba ekle"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入群組"
+          }
+        }
+      }
+    },
     "After warmup succeeds": {
       "localizations": {
         "en": {
@@ -3059,6 +3081,28 @@
         }
       }
     },
+    "Auto-warm off": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-warm off"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik ısıtma kapalı"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動暖機已關閉"
+          }
+        }
+      }
+    },
     "Auto-warm only acts on a reading from the last 5 minutes.": {
       "localizations": {
         "en": {
@@ -3297,6 +3341,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "基準"
+          }
+        }
+      }
+    },
+    "Based on time to 95% usage over the last 28 days.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on time to 95% usage over the last 28 days."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son 28 günde %95 kullanıma ulaşma süresine göre hesaplanır."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依近 28 天各帳號用到 95% 額度所需的時間估算。"
           }
         }
       }
@@ -3781,6 +3847,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "選擇模式"
+          }
+        }
+      }
+    },
+    "Choose accounts in warm-up order. Only Auto-warm accounts participate. Manual use always takes priority.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose accounts in warm-up order. Only Auto-warm accounts participate. Manual use always takes priority."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesapları ısıtma sırasına göre seçin. Yalnızca otomatik ısıtması açık hesaplar katılır. Elle kullanım önceliklidir."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依暖機順序加入帳號。只有開啟自動暖機的帳號會參與，隨時可提前手動使用。"
           }
         }
       }
@@ -4445,6 +4533,28 @@
         }
       }
     },
+    "Custom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        }
+      }
+    },
     "Custom…": {
       "localizations": {
         "en": {
@@ -4859,6 +4969,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "預估每週成本差額"
+          }
+        }
+      }
+    },
+    "Even": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşit"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平均"
           }
         }
       }
@@ -7261,6 +7393,28 @@
         }
       }
     },
+    "New warm-up group": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New warm-up group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni ısıtma grubu"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增暖機群組"
+          }
+        }
+      }
+    },
     "Next": {
       "localizations": {
         "en": {
@@ -7301,6 +7455,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "下次可執行：%@"
+          }
+        }
+      }
+    },
+    "Next group check at %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next group check at %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki grup kontrolü %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下次群組檢查時間為 %@"
           }
         }
       }
@@ -7943,6 +8119,28 @@
         }
       }
     },
+    "Offset in minutes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offset in minutes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dakika cinsinden kaydırma"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏移分鐘數"
+          }
+        }
+      }
+    },
     "On average, how full each window%@ got before it reset. Low means quota was left unused; high means you used most of it.": {
       "localizations": {
         "en": {
@@ -8071,6 +8269,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "在任何地方開啟面板"
+          }
+        }
+      }
+    },
+    "Optimize": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optimize"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optimize et"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最佳化"
           }
         }
       }
@@ -9329,6 +9549,28 @@
         }
       }
     },
+    "Reading history…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading history…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmiş okunuyor…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在讀取歷史紀錄…"
+          }
+        }
+      }
+    },
     "Reading local logs…": {
       "localizations": {
         "en": {
@@ -9611,6 +9853,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除帳號"
+          }
+        }
+      }
+    },
+    "Remove from group": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gruptan çıkar"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移出群組"
+          }
+        }
+      }
+    },
+    "Remove group": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove group"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grubu kaldır"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除群組"
           }
         }
       }
@@ -10033,6 +10319,28 @@
         }
       }
     },
+    "STAGGERED WARM-UP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "STAGGERED WARM-UP"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KADEMELİ ISITMA"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錯峰暖機"
+          }
+        }
+      }
+    },
     "STEP %lld OF %lld": {
       "localizations": {
         "en": {
@@ -10205,6 +10513,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "區段"
+          }
+        }
+      }
+    },
+    "Select at least two accounts with Auto-warm enabled.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select at least two accounts with Auto-warm enabled."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik ısıtması açık en az iki hesap seçin."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請選擇至少兩個已開啟自動暖機的帳號。"
           }
         }
       }
@@ -10909,6 +11239,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "快照已是 %lld 分鐘前"
+          }
+        }
+      }
+    },
+    "Spacing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spacing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aralık"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "間隔"
           }
         }
       }
@@ -12431,6 +12783,28 @@
         }
       }
     },
+    "Using even spacing until each account has 3 usable windows in 28 days.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using even spacing until each account has 3 usable windows in 28 days."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son 28 günde her hesapta 3 kullanılabilir pencere oluşana kadar eşit aralık uygulanır."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 28 天內每個帳號都累積 3 個可用視窗前，先平均錯開。"
+          }
+        }
+      }
+    },
     "Using…": {
       "localizations": {
         "en": {
@@ -12537,6 +12911,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "等待第一次檢查"
+          }
+        }
+      }
+    },
+    "Waiting to stagger warm-ups. Using this account now starts its window.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting to stagger warm-ups. Using this account now starts its window."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kademeli ısıtma bekleniyor. Bu hesabı şimdi kullanmak pencereyi başlatır."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待錯峰暖機。現在使用此帳號就會啟動視窗。"
           }
         }
       }

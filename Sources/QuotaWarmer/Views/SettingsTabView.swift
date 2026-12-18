@@ -84,6 +84,11 @@ struct SettingsTabView: View {
                     AccountsSection()
                 }
 
+                group("STAGGERED WARM-UP", in: .accounts) {
+                    WarmGroupsView(providers: appState.providers.filter { $0.kind.supportsExtraAccounts },
+                                   enabled: Set(appState.providers.filter { appState.state(for: $0).isAutoWarmEnabled }))
+                }
+
                 group("DISPLAY", in: .general) {
                     row(icon: "circle.lefthalf.filled", title: "Theme",
                         subtitle: "System follows macOS") {

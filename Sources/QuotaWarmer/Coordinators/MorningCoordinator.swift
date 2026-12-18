@@ -159,6 +159,7 @@ final class MorningCoordinator {
                 continue
             }
 
+            await host.warmup.prepareSpacing(for: tool)
             // Scheduled warm-up is still an automatic action: require a fresh,
             // healthy provider snapshot. Local CLI logs are display context only.
             await host.quota.refreshQuota(
@@ -194,6 +195,8 @@ final class MorningCoordinator {
                 }
                 continue
             }
+            guard host.warmup.managedWarmupGate(for: tool) == .warm,
+                  !host.warmup.deferForSpacing(state, now: Date()) else { continue }
             host.warmup.noteAutoWarmDecision(state, .warm)
 
             let previousQuotaFetchedAt = state.quotaSnapshot?.fetchedAt

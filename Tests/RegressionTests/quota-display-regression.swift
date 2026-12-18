@@ -716,7 +716,7 @@ struct QuotaDisplayRegression {
             .autoWarmOff, .paused, .warmupInProgress, .authUnavailable(.missing), .authUnavailable(.failed),
             .backoff(until: at(10)), .sourceUnhealthy(.stale), .sourceUnhealthy(.rateLimited), .noQuotaReading,
             .snapshotNotFresh(.stale), .snapshotNotFresh(.expired), .windowInUse(remaining: 0.42),
-            .windowNotJustOpened, .reservedForMorning(at: at(30)), .alreadyWarmedWindow,
+            .windowNotJustOpened, .staggered(until: at(90)), .reservedForMorning(at: at(30)), .alreadyWarmedWindow,
             .warmedWindowActive(until: at(120)), .weeklyLimitReached(until: at(180)),
             .morning(.weeklyLimitReached),
             .morning(.alreadySucceeded), .morning(.beforeScheduledTime), .morning(.outsideCatchUpHorizon),

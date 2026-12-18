@@ -1197,6 +1197,10 @@ access_token=private-value
                 message: nil
             )
         }
+        require(WarmGroup.activeWindowSkip(snapshot: snapshot(remaining: 0.99), now: now) == .windowInUse(remaining: 0.99),
+                "Manual use while waiting cancels a staggered command even within the normal grace")
+        require(WarmGroup.activeWindowSkip(snapshot: snapshot(idle: true), now: now) == nil,
+                "An idle projection does not mean a user opened the window")
         let openGate = AutoWarmDecision.Gate(
             isAutoWarmEnabled: true,
             globalPassive: false,

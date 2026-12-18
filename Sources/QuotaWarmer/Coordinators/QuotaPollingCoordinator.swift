@@ -410,7 +410,10 @@ final class QuotaPollingCoordinator {
             state.nextRefreshAt = nil
             return
         }
-        let nextDate = Date().addingTimeInterval(refreshInterval)
+        var nextDate = Date().addingTimeInterval(refreshInterval)
+        if case .staggered(let at) = state.lastAutoWarmSkip, at > Date() {
+            nextDate = min(nextDate, at)
+        }
         scheduler.schedule(tool: tool, at: nextDate)
         state.nextRefreshAt = nextDate
         // Use the *real* window reset, not the idle "if you started now"

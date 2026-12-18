@@ -526,3 +526,79 @@ final class UsageHistoryStore: @unchecked Sendable {
         }
     }
 }
+
+/// Suggests phases only. History never grants permission to warm an account.
+enum WarmSpacingOptimizer {
+    private static let minutes = 300
+    static let lookback: TimeInterval = 28 * 24 * 3600
+
+    /// If all accounts are nearly empty, the most recently opened one must be
+    /// nearly empty too. Minimize this proxy for uncovered minutes, assuming
+    /// each account's historical time to exhaustion stays representative.
+    static func offsets(history: [[QuotaSample]], now: Date) -> [Int]? {
+        let count = history.count
+        guard (2...minutes).contains(count) else { return nil }
+        var risks: [[Double]] = []
+        for samples in history {
+            guard let curve = riskCurve(samples, now: now) else { return nil }
+            risks.append(curve)
+        }
+
+        // Give each gap at least half an equal share. Each additional minute
+        // costs the empirical chance of exhaustion plus a linearly increasing
+        // penalty (quadratic total cost) to keep gaps near equal. Marginal
+        // costs never decrease, so allocating the cheapest next minute works.
+        let equal = Double(minutes) / Double(count)
+        var gaps = Array(repeating: max(1, minutes / (2 * count)), count: count)
+        func cost(_ i: Int) -> Double {
+            risks[i][gaps[i]] + 0.5 * Double(gaps[i]) / equal
+        }
+        for _ in gaps.reduce(0, +)..<minutes {
+            guard let i = gaps.indices.min(by: { cost($0) < cost($1) }) else { return nil }
+            gaps[i] += 1
+        }
+        var offset = 0
+        return gaps.map { gap in
+            defer { offset += gap }
+            return offset
+        }
+    }
+
+    private static func riskCurve(_ samples: [QuotaSample], now: Date) -> [Double]? {
+        let since = now.addingTimeInterval(-lookback)
+        let duration = TimeInterval(minutes * 60)
+        var anchor: Date?
+        var firstHit: Int?
+        var watchedLate = false
+        var windows = 0
+        var hits = Array(repeating: 0, count: minutes + 1)
+        func closeWindow() {
+            // Ignore partial observations that tell us little about exhaustion.
+            guard watchedLate || firstHit != nil else { return }
+            windows += 1
+            if let firstHit { hits[firstHit] += 1 }
+        }
+        for sample in samples.sorted(by: { $0.t < $1.t }) {
+            guard let reset = sample.r, let used = sample.s, used.isFinite,
+                  sample.t >= since, reset <= now else { continue }
+            let age = duration - reset.timeIntervalSince(sample.t)
+            guard (0...duration).contains(age) else { continue }
+            // Match UsageHistory.windows' drift tolerance; one vote per window.
+            if anchor.map({ abs(reset.timeIntervalSince($0)) > 15 * 60 }) ?? true {
+                closeWindow()
+                anchor = reset
+                firstHit = nil
+                watchedLate = false
+            }
+            if used >= 0.95, firstHit == nil { firstHit = Int(age / 60) }
+            if age >= duration - 3600 { watchedLate = true }
+        }
+        closeWindow()
+        guard windows >= 3 else { return nil }
+        var total = 0
+        return hits.map {
+            total += $0
+            return Double(total) / Double(windows)
+        }
+    }
+}

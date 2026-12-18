@@ -16,6 +16,56 @@ final class WarmupCoordinator {
         self.notifications = notifications
     }
 
+    private var suggestions: [[String]: (date: Date, offsets: [Int]?)] = [:]
+
+    private func participants() -> [ProviderID] {
+        host.providers.filter { host.state(for: $0).isAutoWarmEnabled }
+    }
+
+    func prepareSpacing(for tool: ProviderID) async {
+        guard let group = host.settings.warmGroups.first(where: { $0.members.contains(tool.storageKey) }),
+              group.mode == .optimize else { return }
+        let accounts = group.active(participants())
+        let keys = accounts.map(\.storageKey)
+        let now = Date()
+        if let cached = suggestions[keys], now.timeIntervalSince(cached.date) < 3600 { return }
+        let result = await WarmGroup.optimize(accounts, now: now)
+        suggestions = suggestions.filter { now.timeIntervalSince($0.value.date) < 3600 }
+        suggestions[keys] = (now, result)
+    }
+
+    /// Called only after the ordinary eligibility checks. A group may delay
+    /// a command, never grant permission to send one.
+    func deferForSpacing(_ state: ToolState, now: Date) -> Bool {
+        let tool = state.tool
+        guard let group = host.settings.warmGroups.first(where: { $0.members.contains(tool.storageKey) }) else { return false }
+        let accounts = group.active(participants())
+        guard accounts.count > 1, let index = accounts.firstIndex(of: tool) else { return false }
+        if let skip = WarmGroup.activeWindowSkip(snapshot: state.quotaSnapshot, now: now) {
+            noteAutoWarmDecision(state, .skip(skip))
+            return true
+        }
+        let duration = tool.windowDuration
+        let offsets = group.offsets(for: accounts, duration: duration,
+                                    optimized: suggestions[accounts.map(\.storageKey)]?.offsets)
+        let starts: [Date?] = accounts.map { account in
+            let peer = host.state(for: account)
+            if peer.isWarming { return now }
+            if let snapshot = peer.quotaSnapshot, snapshot.showsActiveWindow(now: now),
+               let end = snapshot.fiveHour?.resetAt { return end.addingTimeInterval(-duration) }
+            if let end = peer.lastAutoWarmWindowEndsAt, end > now { return end.addingTimeInterval(-duration) }
+            return nil
+        }
+        guard let at = group.deadline(index: index, offsets: offsets, starts: starts,
+                                      duration: duration, now: now, defaults: host.settings.defaults) else { return false }
+        noteAutoWarmDecision(state, .skip(.staggered(until: at)))
+        if state.nextRefreshAt.map({ $0 <= now || $0 > at }) ?? true {
+            host.quota.scheduleQuotaRefresh(for: tool, at: at)
+            state.nextRefreshAt = at
+        }
+        return true
+    }
+
     func attemptAutomaticWarmup(tool: ProviderID, reason: String) async {
         let state = host.state(for: tool)
         let gate = managedWarmupGate(for: tool)
@@ -24,7 +74,15 @@ final class WarmupCoordinator {
             return
         }
 
-        await refreshQuotaForAutomaticDecision(tool: tool)
+        await prepareSpacing(for: tool)
+        if case .staggered(let at) = state.lastAutoWarmSkip, at <= Date(),
+           (state.quotaSnapshot?.fetchedAt ?? .distantPast) < at {
+            await host.quota.refreshQuota(for: tool, allowAutomaticWarmup: false)
+            guard state.awaitingCLITokenRefresh || (state.quotaSnapshot?.fetchedAt ?? .distantPast) >= at else { return }
+        } else {
+            await refreshQuotaForAutomaticDecision(tool: tool)
+        }
+        guard managedWarmupGate(for: tool) == .warm else { return }
         let now = Date()
         let decision = AutoWarmDecision.window(
             AutoWarmDecision.Window(
@@ -38,6 +96,7 @@ final class WarmupCoordinator {
             ),
             now: now
         )
+        if decision == .warm, deferForSpacing(state, now: now) { return }
         noteAutoWarmDecision(state, decision)
         guard decision == .warm, let snapshot = state.quotaSnapshot else {
             switch decision.skipReason {

@@ -143,6 +143,10 @@ struct AutoWarmExplanation: Equatable {
             return make(.neutral, String(localized: "Window already running", locale: locale),
                         String(localized: "The window opened more than 10 minutes ago, so it's too late to claim it.", locale: locale),
                         next: input.windowResetAt)
+        case .staggered(let at):
+            return make(.neutral, String(localized: "Next group check at \(time(at))", locale: locale),
+                        String(localized: "Waiting to stagger warm-ups. Using this account now starts its window.", locale: locale),
+                        next: at)
         case .reservedForMorning(let at):
             return make(.neutral, String(localized: "Reserved for the \(time(at)) pre-warm", locale: locale),
                         String(localized: "The morning pre-warm will open the next window at \(time(at)).", locale: locale),
@@ -218,6 +222,7 @@ struct AutoWarmExplanation: Equatable {
         case .snapshotNotFresh(let f): return "fresh.\(f.rawValue)"
         case .windowInUse: return "windowInUse"
         case .windowNotJustOpened: return "windowNotJustOpened"
+        case .staggered: return "staggered"
         case .reservedForMorning: return "reservedForMorning"
         case .alreadyWarmedWindow: return "alreadyWarmedWindow"
         case .warmedWindowActive: return "warmedWindowActive"

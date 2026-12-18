@@ -580,3 +580,132 @@ struct DSTextField: View {
             .onSubmit(onSubmit)
     }
 }
+
+struct WarmGroupsView: View {
+    let providers: [ProviderID]
+    let enabled: Set<ProviderID>
+    @State var groups = AppSettings.shared.warmGroups
+
+    private var available: [ProviderID] {
+        providers.filter { account in !groups.contains { $0.members.contains(account.storageKey) } }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Choose accounts in warm-up order. Only Auto-warm accounts participate. Manual use always takes priority.")
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach($groups) { $group in
+                Divider()
+                WarmGroupEditor(group: $group, providers: providers, enabled: enabled, available: available) {
+                    let id = group.id
+                    groups.removeAll { $0.id == id }
+                }
+            }
+            Button {
+                groups.append(WarmGroup())
+            } label: {
+                Label("New warm-up group", systemImage: "plus")
+            }
+            .disabled(available.count < 2 || groups.contains { $0.members.isEmpty })
+        }
+        .controlSize(.small)
+        .font(.system(size: 12))
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: groups) { _, value in AppSettings.shared.warmGroups = value }
+        .onChange(of: providers) { _, _ in groups = AppSettings.shared.warmGroups }
+    }
+}
+
+private struct WarmGroupEditor: View {
+    @Binding var group: WarmGroup
+    let providers: [ProviderID]
+    let enabled: Set<ProviderID>
+    let available: [ProviderID]
+    let remove: () -> Void
+    @State private var suggestion: [Int]?
+    @State private var loading = false
+
+    private var active: [ProviderID] { group.active(providers.filter(enabled.contains)) }
+    private var offsets: [Int] {
+        group.offsets(for: active, duration: AppSettings.shared.windowDuration, optimized: suggestion)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Picker("Spacing", selection: $group.mode) {
+                    Text("Off").tag(WarmGroup.Mode.off)
+                    Text("Even").tag(WarmGroup.Mode.even)
+                    Text("Optimize").tag(WarmGroup.Mode.optimize)
+                    Text("Custom").tag(WarmGroup.Mode.custom)
+                }.pickerStyle(.segmented).labelsHidden()
+                Button(action: remove) {
+                    Image(systemName: "trash")
+                }.accessibilityLabel("Remove group")
+            }
+            ForEach(group.members, id: \.self) { key in
+                if let provider = providers.first(where: { $0.storageKey == key }) {
+                    member(provider)
+                }
+            }
+            if !available.isEmpty {
+                Menu("Add to group") {
+                    ForEach(available) { account in
+                        Button(account.shortName) { group.members.append(account.storageKey) }
+                    }
+                }.fixedSize()
+            }
+            if group.mode != .off && active.count < 2 {
+                Text("Select at least two accounts with Auto-warm enabled.")
+            } else if group.mode == .optimize {
+                if loading {
+                    Text("Reading history…")
+                } else if suggestion == nil {
+                    Text("Using even spacing until each account has 3 usable windows in 28 days.")
+                } else {
+                    Text("Based on time to 95% usage over the last 28 days.")
+                }
+            }
+        }
+        .foregroundStyle(.primary)
+        .fixedSize(horizontal: false, vertical: true)
+        .task(id: group.mode == .optimize ? active : []) {
+            suggestion = nil
+            loading = false
+            guard group.mode == .optimize, active.count >= 2 else { return }
+            loading = true
+            let result = await WarmGroup.optimize(active, now: Date())
+            guard !Task.isCancelled else { return }
+            suggestion = result
+            loading = false
+        }
+    }
+
+    private func member(_ account: ProviderID) -> some View {
+        HStack {
+            Text(verbatim: account.shortName).lineLimit(1)
+            Spacer()
+            if let index = active.firstIndex(of: account) {
+                Text(verbatim: String(format: "+%d:%02d", offsets[index] / 60, offsets[index] % 60))
+                    .monospacedDigit()
+                if group.mode == .custom, index > 0 {
+                    Stepper("Offset in minutes", value: Binding(
+                        get: { offsets.indices.contains(index) ? offsets[index] : 0 },
+                        set: { group.minutes[account.storageKey] = $0 }
+                    ), in: 0...max(0, Int(account.windowDuration / 60) - 1), step: 5)
+                    .labelsHidden()
+                }
+            } else if !enabled.contains(account) {
+                Text("Auto-warm off").foregroundStyle(.secondary)
+            }
+            Button {
+                group.members.removeAll { $0 == account.storageKey }
+                group.minutes.removeValue(forKey: account.storageKey)
+            } label: {
+                Image(systemName: "minus.circle")
+            }.buttonStyle(.plain).accessibilityLabel("Remove from group")
+        }
+    }
+}

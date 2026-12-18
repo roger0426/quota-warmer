@@ -198,3 +198,97 @@ struct AppSettings: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.onboardingDismissed) }
     }
 }
+
+extension AppSettings {
+    var warmGroups: [WarmGroup] {
+        get {
+            guard let data = defaults.data(forKey: "warmGroups.v1") else { return [] }
+            return (try? JSONDecoder().decode([WarmGroup].self, from: data)) ?? []
+        }
+        nonmutating set {
+            let old = warmGroups
+            for group in old where !newValue.contains(group) {
+                defaults.removeObject(forKey: group.anchorKey)
+            }
+            defaults.set(try? JSONEncoder().encode(newValue), forKey: "warmGroups.v1")
+        }
+    }
+}
+
+/// Ordered by the user's selection, independent of account names and display order.
+struct WarmGroup: Identifiable, Codable, Equatable {
+    enum Mode: String, Codable { case off, even, optimize, custom }
+    var id = UUID()
+    var mode = Mode.optimize
+    var members: [String] = []
+    var minutes: [String: Int] = [:]
+    var anchorKey: String { "warmGroup.anchor." + id.uuidString }
+
+    func active(_ providers: [ProviderID]) -> [ProviderID] {
+        guard mode != .off else { return [] }
+        return members.compactMap { key in
+            providers.first { $0.storageKey == key && $0.kind.supportsExtraAccounts }
+        }
+    }
+
+    func offsets(for accounts: [ProviderID], duration: TimeInterval, optimized: [Int]?) -> [Int] {
+        guard !accounts.isEmpty else { return [] }
+        let length = max(1, Int(duration / 60))
+        if mode == .optimize, let optimized, optimized.count == accounts.count, length == 300 {
+            return optimized
+        }
+        return accounts.indices.map { i in
+            let even = length * i / accounts.count
+            guard mode == .custom, i > 0 else { return even }
+            return min(length - 1, max(0, minutes[accounts[i].storageKey] ?? even))
+        }
+    }
+
+    static func optimize(_ accounts: [ProviderID], now: Date) async -> [Int]? {
+        guard accounts.count >= 2, accounts.first?.windowDuration == 18000 else { return nil }
+        var history = [[QuotaSample]]()
+        for account in accounts {
+            history.append(await UsageHistoryStore.shared.samples(for: account, since: now.addingTimeInterval(-WarmSpacingOptimizer.lookback)))
+        }
+        return WarmSpacingOptimizer.offsets(history: history, now: now)
+    }
+
+    /// If manual use opened the window during a delay, even a low-usage
+    /// snapshot within the normal ten-minute grace must not trigger a command.
+    static func activeWindowSkip(snapshot: QuotaSnapshot?, now: Date) -> AutoWarmSkipReason? {
+        guard let snapshot, snapshot.showsActiveWindow(now: now), let metric = snapshot.fiveHour else { return nil }
+        return .windowInUse(remaining: metric.remainingFraction)
+    }
+
+    /// A group's first idle observation starts one cycle even if the second
+    /// account polls first. Live starts override that estimate. Never add an
+    /// offset to this account's own reset, or its window drifts each cycle.
+    func deadline(index: Int, offsets: [Int], starts: [Date?], duration: TimeInterval,
+                  now: Date, defaults: UserDefaults) -> Date? {
+        guard offsets.count > 1, offsets.indices.contains(index), starts.count == offsets.count else { return nil }
+        let saved = defaults.object(forKey: anchorKey) as? Date
+        let anchor: Date
+        if let first = starts[0], first <= now, first.addingTimeInterval(duration) > now {
+            anchor = first
+        } else if let saved, saved <= now, saved.addingTimeInterval(duration) > now {
+            anchor = saved
+        } else {
+            anchor = now
+        }
+        if anchor != saved { defaults.set(anchor, forKey: anchorKey) }
+        var target = anchor.addingTimeInterval(Double(offsets[index]) * 60)
+        for i in offsets.indices where offsets[i] != offsets[index] {
+            if let start = starts[i], start <= now, start.addingTimeInterval(duration) > now {
+                let gap = Double(offsets[index] - offsets[i]) * 60
+                if gap > 0 {
+                    target = max(target, start.addingTimeInterval(gap))
+                } else {
+                    // Two overdue checks can resume in reverse order on wake.
+                    // Preserve the circular gap from the one that started first.
+                    target = max(target, start.addingTimeInterval(duration + gap))
+                }
+            }
+        }
+        return target > now ? target : nil
+    }
+}

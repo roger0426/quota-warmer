@@ -114,6 +114,12 @@ final class AccountsCoordinator {
     /// tool in `hiddenDefaults`, and `restoreDefaultAccount` brings it back.
     func removeAccount(_ tool: ProviderID) {
         guard let state = host.toolStates[tool] else { return }
+        var groups = host.settings.warmGroups
+        for i in groups.indices {
+            groups[i].members.removeAll { $0 == tool.storageKey }
+            groups[i].minutes.removeValue(forKey: tool.storageKey)
+        }
+        host.settings.warmGroups = groups
         scheduler.invalidate(tool: tool)
         notifications.cancelAll(for: tool)
         state.claimVerifyTask?.cancel()

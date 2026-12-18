@@ -118,6 +118,15 @@ A separate window (⌘,) with eight pages: **General**, **Accounts** (add or rem
 - **Morning pre-warm**: optionally wakes a sleeping Mac at a time you set (weekdays only, if you like), so a fresh window is already running when you sit down.
 - **Low-cost, isolated warm-ups**: a pinned cheap model, one turn, no tools, no saved session, run from an empty temp directory. See [How it works](#how-it-works) for the exact commands.
 
+### Staggered warm-ups
+
+In **Settings → Accounts → Staggered warm-up**, create a group and add accounts in the order you want them to start. Claude and Codex can share a group. Each account can belong to one group. Only accounts already set to Auto-warm participate. No groups are created by default.
+
+- **Optimize** (new group default) estimates how long each account typically lasts before reaching 95% usage. It uses the past 28 days of local History and recalculates on demand, caching scheduling estimates for up to one hour. Each account needs three completed five-hour windows observed in the last hour of the window or at 95% usage. Otherwise the group uses even spacing.
+- **Even** divides the window equally. **Custom** sets each offset from the first participating account in five-minute steps. **Off** keeps the group but disables spacing.
+
+Optimize balances the estimated risk that the latest account is nearly empty before the next starts against uneven spacing. This is a heuristic. It does not measure unmet demand, switch accounts, or increase quota. Times are targets. Sleep, manual use and server reset times can change the actual spacing. Both regular and morning warm-ups respect the group. Delayed checks do not schedule additional system wakes. Manual use can start a window at any time.
+
 ## Reliability
 
 - **Live quota tracking**: reset decisions use fresh server quota snapshots. Local logs are display context only.

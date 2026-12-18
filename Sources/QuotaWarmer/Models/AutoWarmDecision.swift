@@ -25,6 +25,7 @@ enum AutoWarmSkipReason: Equatable {
     case windowInUse(remaining: Double)
     /// The window opened longer ago than the fresh-window grace.
     case windowNotJustOpened
+    case staggered(until: Date)
     /// The interval before the morning pre-warm is reserved for it.
     case reservedForMorning(at: Date)
     /// This exact window key was already auto-warmed.
@@ -47,6 +48,7 @@ enum AutoWarmSkipReason: Equatable {
         case .snapshotNotFresh(let freshness): return "quota reading \(freshness.label)"
         case .windowInUse(let remaining): return "window in use (\(Int((remaining * 100).rounded()))% left)"
         case .windowNotJustOpened: return "window already running"
+        case .staggered: return "waiting for group spacing"
         case .reservedForMorning: return "reserved for morning pre-warm"
         case .alreadyWarmedWindow: return "this window was already warmed"
         case .warmedWindowActive: return "warmed window still open"
