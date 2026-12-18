@@ -2027,6 +2027,16 @@ access_token=private-value
         require(summary.yesterday.partialCostUSD == nil, "A fully priced day has no partial cost")
     }
 
+    // Read only the canonical prices from the fixture catalog. Keep model
+    // resolution and token accounting independent of the production scanner.
+    private static func codexFixtureCost(_ id: String, input: Double = 100_000,
+                                         cached: Double = 10_000, output: Double = 100_000) -> Double {
+        guard let price = repoCatalog(.codex).models.first(where: { $0.id == id }) else {
+            fatalError("Missing Codex fixture price for \(id)")
+        }
+        return ((input - cached) * price.input + cached * price.cacheRead + output * price.output) / 1_000_000
+    }
+
     private static func testCurrentCodexPricingAndUnknownModels() {
         let provider = LocalUsageProvider(calendar: utcCalendar)
         let now = isoDate("2026-06-15T12:00:00Z")
@@ -2042,7 +2052,10 @@ access_token=private-value
         writeJSONL(lines, to: root.appendingPathComponent("priced.jsonl"))
 
         let summary = provider.usage(for: .codex, baseURL: root, now: now)
-        requireClose(summary.today.costUSD, 13.3993, "Current OpenAI models should use API-equivalent pricing and the gpt-5.6 Sol alias")
+        let expected = ["gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol",
+                        "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.6-sol"]
+            .reduce(0.0) { $0 + codexFixtureCost($1) }
+        requireClose(summary.today.costUSD, expected, "Current OpenAI models should use API-equivalent pricing and the gpt-5.6 Sol alias")
 
         let longContextRoot = temporaryDirectory("codex-long-context")
         defer { try? FileManager.default.removeItem(at: longContextRoot) }
@@ -2084,7 +2097,9 @@ access_token=private-value
         let summary = LocalUsageProvider().usage(for: .codex, baseURL: root, now: now)
         require(summary.today.totalTokens == 0, "UTC log usage before midnight must not appear in today's bucket")
         require(summary.yesterday.totalTokens == 220_000, "Codex session usage should use UTC day buckets")
-        requireClose(summary.yesterday.costUSD, 2.604, "Codex session metadata and legacy missing-model records should be priced")
+        let expected = codexFixtureCost("gpt-5.6-sol")
+            + codexFixtureCost("gpt-5.6-sol", input: 10_000, cached: 0, output: 10_000)
+        requireClose(summary.yesterday.costUSD, expected, "Codex session metadata and legacy missing-model records should be priced")
     }
 
     /// The long-lived scanner reuses parsed files and reads only appended
