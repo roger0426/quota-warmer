@@ -122,6 +122,9 @@ final class AccountsCoordinator {
         host.settings.warmGroups = groups
         scheduler.invalidate(tool: tool)
         notifications.cancelAll(for: tool)
+        state.creditCheck?.cancel()
+        state.creditCheck = nil
+        state.claudeCredits = ClaudeCreditCache()
         state.claimVerifyTask?.cancel()
         state.settleRepollTask?.cancel()
         state.weeklyResetCheckTask?.cancel()

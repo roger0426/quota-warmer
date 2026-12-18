@@ -41,6 +41,8 @@ final class ToolState: ObservableObject {
     @Published var isFetchingQuota = false
     @Published var isWarming = false
     @Published var errorMessage: String?
+    @Published var claudeCredits = ClaudeCreditCache()
+    @Published var creditCheck: Task<Void, Never>?
     @Published var quotaSnapshot: QuotaSnapshot?
     @Published var tokenUsageSummary: TokenUsageSummary?
     @Published var isFetchingTokenUsage = false

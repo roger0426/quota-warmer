@@ -307,29 +307,6 @@ access_token=private-value
                 "claudeCLIUserAgent should format version as claude-cli UA")
         require(QuotaProvider.claudeCLIUserAgent(version: nil) == "claude-cli/\(QuotaProvider.fallbackClaudeCLIVersion) (external, cli)",
                 "claudeCLIUserAgent should fall back when CLI version is nil")
-
-        // Low-frequency Claude reset credits cache policy.
-        let creditsCache = ClaudeResetCreditsCache()
-        let claudeProvider = ProviderID.default(.claude)
-        let t0 = Date(timeIntervalSince1970: 1_796_000_000)
-        require(creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0),
-                "Empty ClaudeResetCreditsCache should trigger an initial fetch")
-        let shortExpiry = ResetCredit(id: "short", title: "Full reset", expiresAt: t0.addingTimeInterval(1800), count: 1)
-        let longExpiry = ResetCredit(id: "long", title: "Weekly reset", expiresAt: t0.addingTimeInterval(86400), count: 1)
-        creditsCache.recordSuccess(credits: [shortExpiry, longExpiry], for: claudeProvider, now: t0, refreshInterval: 7200)
-        require(!creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0.addingTimeInterval(3600)),
-                "Fresh cache should skip routine polls within TTL")
-        require(creditsCache.shouldFetch(for: claudeProvider, force: true, now: t0.addingTimeInterval(60)),
-                "Manual refresh (force=true) should bypass cache TTL")
-        require(creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0.addingTimeInterval(7200)),
-                "Cache should refetch once TTL elapses")
-        require(creditsCache.cachedCredits(for: claudeProvider, now: t0.addingTimeInterval(2000)).map(\.id) == ["long"],
-                "Cached read should drop credits that expired since the last fetch")
-        creditsCache.recordFailure(for: claudeProvider, retryAfter: 120, isRateLimited: true, now: t0.addingTimeInterval(7200))
-        require(!creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0.addingTimeInterval(7200 + 600)),
-                "Rate-limit backoff should respect minimum cooldown even for small Retry-After")
-        require(creditsCache.cachedCredits(for: claudeProvider, now: t0.addingTimeInterval(7200 + 600)).map(\.id) == ["long"],
-                "Failed refresh should preserve previously cached unexpired credits")
         require(wham.weekly?.name == "Weekly", "Codex wham secondary window should be weekly")
 
         var whamLaterPayload = whamPayload

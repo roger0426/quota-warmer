@@ -65,6 +65,7 @@ The hero image above is the panel's Home tab.
 - **Left or used**: a per-provider **↓% / ↑%** toggle switches between quota *left* (bar drains from 100%) and quota *used* (bar fills from 0%, like claude.ai's Usage page). The menu bar follows the same choice.
 - **Colours**: bars turn blue → orange at 50% used → red at 80% used. Turn off *Colorful Quota Bars* in Settings for single-colour bars.
 - **Unused-quota nudge**: when the weekly window resets soon with a lot left, its bar turns yellow and pulses slowly.
+- **Claude banked resets** are read-only. On the first successful poll, every two hours and on manual refresh, the app requests grant data in a separate read with Claude Code’s `claude-cli/<version>` user agent, which Claude requires for this data; the regular five-minute quota poll keeps the default user agent. If Claude still withholds the data, it checks the account’s isolated CLI `/usage` output for an explicit count using the same no-model guard as token refresh. Some versions omit the count. “Unavailable” means neither source confirmed it. Only confirmed empty results show “None available”. A failed refresh keeps the last known unexpired count and its timestamp in memory for that account.
 - **Codex banked resets**: shows reset credits and when they expire. **Use** spends one only after you confirm.
 - **Manual controls**: refresh quota or warm a provider right from its card. Hover the buttons to see when each was last updated. Cards can be collapsed.
 

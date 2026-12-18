@@ -198,6 +198,9 @@ final class AppState: ObservableObject, CoordinatorHost {
         case .off:
             scheduler.invalidate(tool: tool)
             notifications.cancelAll(for: tool)
+            state.creditCheck?.cancel()
+            state.creditCheck = nil
+            state.claudeCredits = ClaudeCreditCache()
             state.claimVerifyTask?.cancel(); state.claimVerifyTask = nil
             state.weeklyResetCheckTask?.cancel(); state.weeklyResetCheckTask = nil
             state.weeklyResetCheckAt = nil

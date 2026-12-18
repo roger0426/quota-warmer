@@ -172,7 +172,10 @@ struct MainTabView: View {
                           settling: state.sessionSettling)
                 windowRow(state, title: String(localized: "Weekly"), name: String(localized: "\(tool.shortName) weekly window"), metric: state.weeklyMetric,
                           resetAt: state.weeklyMetric?.resetAt, windowDuration: tool.weeklyWindowDuration)
-                if let credits = state.quotaSnapshot?.resetCredits, !credits.isEmpty {
+                if tool.kind == .claude, state.isMonitored {
+                    Rectangle().fill(DS.C.borderSoft).frame(height: 1)
+                    ClaudeCreditsView(state: state)
+                } else if tool.kind == .codex, let credits = state.quotaSnapshot?.resetCredits, !credits.isEmpty {
                     Rectangle()
                         .fill(DS.C.borderSoft)
                         .frame(height: 1)
@@ -282,5 +285,61 @@ struct HistoryRow: View {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
+    }
+}
+
+private struct ClaudeCreditsView: View {
+    @ObservedObject var state: ToolState
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            ClaudeCreditSummary(display: state.claudeCredits.display(now: context.date),
+                                now: context.date, checking: state.creditCheck != nil)
+        }
+    }
+}
+
+struct ClaudeCreditSummary: View {
+    let display: ClaudeCreditCache.Display
+    let now: Date
+    var checking = false
+
+    @ViewBuilder var body: some View {
+        switch display {
+        case .available(let credits):
+            if credits.count == 1, let count = credits.first, count.id == "claude-cli" {
+                summary("\(count.count) available")
+            } else {
+                ResetCreditsRow(credits: credits, now: now)
+            }
+        case .stale(let credits, let date):
+            VStack(alignment: .leading, spacing: 4) {
+                summary("Last known: \(credits.reduce(0) { $0 + $1.count })")
+                Text("Last confirmed \(date.formatted(.dateTime.month().day().hour().minute()))")
+                    .font(.system(size: 11))
+                    .foregroundStyle(DS.C.textSub)
+            }
+        case .empty:
+            summary("None available")
+        case .unavailable:
+            if checking {
+                summary("Checking…")
+            } else {
+                summary("Unavailable")
+                    .help("Claude did not confirm the number of resets. Refresh to check again.")
+            }
+        }
+    }
+
+    private func summary(_ status: LocalizedStringKey) -> some View {
+        HStack {
+            Text("Banked resets")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(DS.C.text)
+            Spacer(minLength: 8)
+            Text(status)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(DS.C.textSub)
+        }
     }
 }

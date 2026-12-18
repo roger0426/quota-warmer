@@ -394,6 +394,8 @@ struct QuotaSnapshot {
     /// Unredeemed banked resets, soonest-expiring first. Display-only: never part of
     /// `rawWindowKey` or any warm-up decision.
     var resetCredits: [ResetCredit] = []
+    /// Only an eligible, well-formed response confirms zero Claude credits.
+    var claudeCreditsConfirmed = false
 
     func withResetCredits(_ credits: [ResetCredit]) -> QuotaSnapshot {
         var copy = self
@@ -555,5 +557,47 @@ enum QuotaProviderError: LocalizedError {
         case .unavailable(let msg): return msg
         case .malformed(let msg): return msg
         }
+    }
+}
+
+/// One in-memory cache per watched Claude account. Missing evidence never
+/// becomes a confirmed zero. This never participates in quota decisions.
+struct ClaudeCreditCache {
+    enum Display: Equatable {
+        case unavailable
+        case empty
+        case available([ResetCredit])
+        case stale([ResetCredit], Date)
+    }
+
+    static let interval: TimeInterval = 2 * 3600
+    private var lastAttempt: Date?
+    private var lastSuccess: Date?
+    private var credits: [ResetCredit] = []
+    private var failed = false
+
+    func isDue(now: Date, manual: Bool) -> Bool {
+        guard !manual, let lastAttempt, lastAttempt <= now else { return true }
+        return now.timeIntervalSince(lastAttempt) >= Self.interval
+    }
+
+    mutating func record(_ reading: [ResetCredit]?, now: Date) {
+        lastAttempt = now
+        failed = reading == nil
+        if let reading {
+            credits = reading
+            lastSuccess = now
+        }
+    }
+
+    func display(now: Date) -> Display {
+        guard let lastSuccess else { return .unavailable }
+        let live = credits.filter { ($0.expiresAt ?? .distantFuture) > now }
+        let age = now.timeIntervalSince(lastSuccess)
+        if failed || age < 0 || age >= Self.interval {
+            return live.isEmpty ? .unavailable : .stale(live, lastSuccess)
+        }
+        if credits.isEmpty { return .empty }
+        return live.isEmpty ? .unavailable : .available(live)
     }
 }

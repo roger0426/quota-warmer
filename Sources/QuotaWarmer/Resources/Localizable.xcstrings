@@ -4027,6 +4027,28 @@
         }
       }
     },
+    "Claude did not confirm the number of resets. Refresh to check again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude did not confirm the number of resets. Refresh to check again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude sıfırlama sayısını doğrulamadı. Tekrar kontrol etmek için yenileyin."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude 未提供可確認的重置卡張數。可按重新整理再查一次。"
+          }
+        }
+      }
+    },
     "Claude is signed in. Its quota will refresh when Claude runs; the last known reading is shown for context.": {
       "localizations": {
         "en": {
@@ -6337,6 +6359,28 @@
         }
       }
     },
+    "Last confirmed %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last confirmed %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son doğrulama %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次確認於 %@"
+          }
+        }
+      }
+    },
     "Last known": {
       "localizations": {
         "en": {
@@ -6355,6 +6399,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "最後已知"
+          }
+        }
+      }
+    },
+    "Last known: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last known: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son bilinen sayı %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次確認有 %lld 張"
           }
         }
       }
@@ -7829,6 +7895,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "啟動後尚未預熱"
+          }
+        }
+      }
+    },
+    "None available": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None available"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanılabilir sıfırlama yok"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可用的重置卡"
           }
         }
       }

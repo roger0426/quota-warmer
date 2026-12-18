@@ -312,7 +312,13 @@ class WarmupRunner {
     /// its own expired token (QuotaWarmer never spends the rotating refresh
     /// token itself). True when the CLI exited cleanly; the next fetch is the proof.
     func refreshClaudeCLIToken(for provider: ProviderID) async -> Bool {
-        guard provider.kind == .claude, let cliURL = await resolveCLI(named: "claude") else { return false }
+        await claudeUsageOutput(for: provider) != nil
+    }
+
+    /// Reuse the no-model guard and isolated /usage invocation. Never log
+    /// usage output, which may include account or local session information.
+    func claudeUsageOutput(for provider: ProviderID) async -> String? {
+        guard provider.kind == .claude, let cliURL = await resolveCLI(named: "claude") else { return nil }
         let workspace = FileManager.default.temporaryDirectory.appendingPathComponent("QuotaWarmerTokenRefresh", isDirectory: true)
         try? FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
         let result = await runCLI(
@@ -321,7 +327,7 @@ class WarmupRunner {
             currentDirectoryURL: workspace,
             timeout: 30
         )
-        return result.exitCode == 0
+        return result.exitCode == 0 ? result.output : nil
     }
 
     /// Reads the installed Claude Code version (`claude --version`, e.g.

@@ -179,11 +179,13 @@ final class QuotaPollingCoordinator {
         state.isFetchingQuota = true
         state.errorMessage = nil
 
+        let checkCredits = tool.kind == .claude && state.creditCheck == nil
+            && state.claudeCredits.isDue(now: Date(), manual: force)
         do {
             let snapshot = try await quotaProvider.fetchQuota(
                 for: tool,
                 allowsCredentialInteraction: allowsCredentialInteraction,
-                forceResetCredits: force
+                includeClaudeCredits: checkCredits
             )
             clearQuotaBackoff(for: state)
             clearAuthRetry(for: state)
@@ -198,6 +200,9 @@ final class QuotaPollingCoordinator {
                 DiagnosticLogger.append("weekly_reset_cleared_backoff tool=\(tool.rawValue)")
             }
             state.quotaSnapshot = snapshot
+            if checkCredits, host.toolStates[tool] === state, state.isMonitored {
+                updateClaudeCredits(state, snapshot: snapshot)
+            }
             state.awaitingCLITokenRefresh = false
             // Removed mid-fetch: don't recreate the deleted history file.
             if host.toolStates[tool] != nil {
@@ -235,6 +240,13 @@ final class QuotaPollingCoordinator {
             }
         } catch {
             applyQuotaError(error, to: state)
+            if tool.kind == .claude, state.sourceHealth == .authFailure {
+                state.creditCheck?.cancel()
+                state.creditCheck = nil
+                state.claudeCredits = ClaudeCreditCache()
+            } else if checkCredits, !state.awaitingCLITokenRefresh {
+                state.claudeCredits.record(nil, now: Date())
+            }
             // An expired Claude token stays expired until the CLI runs. Its
             // local `/usage` refreshes it without a model call, so try that
             // (throttled) and re-read before anything else.
@@ -275,6 +287,24 @@ final class QuotaPollingCoordinator {
         }
 
         state.isFetchingQuota = false
+    }
+
+    private func updateClaudeCredits(_ state: ToolState, snapshot: QuotaSnapshot) {
+        if snapshot.claudeCreditsConfirmed {
+            state.claudeCredits.record(snapshot.resetCredits, now: Date())
+            return
+        }
+        // A surface restriction is not evidence of zero. Run the official
+        // CLI independently so the quota and warm-up path never await it.
+        let tool = state.tool
+        state.creditCheck = Task { @MainActor [weak state, runner] in
+            guard !Task.isCancelled else { return }
+            let output = await runner.claudeUsageOutput(for: tool)
+            guard !Task.isCancelled, let state else { return }
+            state.creditCheck = nil
+            guard state.isMonitored else { return }
+            state.claudeCredits.record(output.flatMap(QuotaProvider.claudeCLIResetCredits), now: Date())
+        }
     }
 
     // MARK: - Alerts

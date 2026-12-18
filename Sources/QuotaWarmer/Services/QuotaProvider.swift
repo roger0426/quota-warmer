@@ -1,79 +1,14 @@
 import Foundation
 
 protocol QuotaProviding {
-    func fetchQuota(for provider: ProviderID, allowsCredentialInteraction: Bool, forceResetCredits: Bool) async throws -> QuotaSnapshot
+    func fetchQuota(for provider: ProviderID, allowsCredentialInteraction: Bool, includeClaudeCredits: Bool) async throws -> QuotaSnapshot
     /// Redeems one banked Codex rate-limit reset. Returns the number of windows reset.
     func consumeCodexResetCredit(id: String, provider: ProviderID) async throws -> Int
 }
 
 extension QuotaProviding {
-    func fetchQuota(for provider: ProviderID, allowsCredentialInteraction: Bool = false) async throws -> QuotaSnapshot {
-        try await fetchQuota(for: provider, allowsCredentialInteraction: allowsCredentialInteraction, forceResetCredits: false)
-    }
-}
-
-/// Thread-safe low-frequency cache for Claude's `cedar_ember` banked resets.
-/// Anthropic gates `cedar_ember` on a `claude-cli/<version>` User-Agent, which
-/// carries ~8x longer 429 cooldowns than the regular usage poll. Keeping banked
-/// resets on a separate low-frequency cache lets the 5-minute poll stay on the
-/// default User-Agent while still refreshing credits on launch, manual Refresh,
-/// or after the TTL elapses.
-final class ClaudeResetCreditsCache {
-    static let defaultRefreshInterval: TimeInterval = 2 * 3600
-    static let defaultErrorBackoff: TimeInterval = 15 * 60
-    static let defaultRateLimitBackoff: TimeInterval = 3600
-    static let minRateLimitBackoff: TimeInterval = 30 * 60
-
-    struct Entry {
-        var credits: [ResetCredit]
-        var nextFetchAt: Date
-    }
-
-    private let lock = NSLock()
-    private var entries: [ProviderID: Entry] = [:]
-
-    func shouldFetch(for provider: ProviderID, force: Bool, now: Date = Date()) -> Bool {
-        if force { return true }
-        lock.lock()
-        defer { lock.unlock() }
-        guard let entry = entries[provider] else { return true }
-        return now >= entry.nextFetchAt
-    }
-
-    func cachedCredits(for provider: ProviderID, now: Date = Date()) -> [ResetCredit] {
-        lock.lock()
-        let credits = entries[provider]?.credits ?? []
-        lock.unlock()
-        return credits.filter { ($0.expiresAt ?? .distantFuture) > now }
-    }
-
-    func recordSuccess(
-        credits: [ResetCredit],
-        for provider: ProviderID,
-        now: Date = Date(),
-        refreshInterval: TimeInterval = defaultRefreshInterval
-    ) {
-        lock.lock()
-        entries[provider] = Entry(credits: credits, nextFetchAt: now.addingTimeInterval(refreshInterval))
-        lock.unlock()
-    }
-
-    func recordFailure(
-        for provider: ProviderID,
-        retryAfter: TimeInterval? = nil,
-        isRateLimited: Bool = false,
-        now: Date = Date()
-    ) {
-        let delay: TimeInterval
-        if isRateLimited {
-            delay = max(retryAfter ?? Self.defaultRateLimitBackoff, Self.minRateLimitBackoff)
-        } else {
-            delay = Self.defaultErrorBackoff
-        }
-        lock.lock()
-        let existing = entries[provider]?.credits ?? []
-        entries[provider] = Entry(credits: existing, nextFetchAt: now.addingTimeInterval(delay))
-        lock.unlock()
+    func fetchQuota(for provider: ProviderID) async throws -> QuotaSnapshot {
+        try await fetchQuota(for: provider, allowsCredentialInteraction: false, includeClaudeCredits: true)
     }
 }
 
@@ -81,29 +16,21 @@ final class QuotaProvider: QuotaProviding {
     private let credentialStore = CredentialStore()
     private let session: URLSession
     private let runner = WarmupRunner()
-    private let claudeResetCreditsCache = ClaudeResetCreditsCache()
     private let cliUserAgentLock = NSLock()
     private var cachedClaudeCLIUserAgent: (value: String, expiresAt: Date)?
 
-    static let fallbackClaudeCLIVersion = "2.1.334"
+    static let fallbackClaudeCLIVersion = "2.1.357"
     private static let cliVersionCacheTTL: TimeInterval = 24 * 3600
 
     init(session: URLSession = .shared) {
         self.session = session
     }
 
-    func fetchQuota(
-        for provider: ProviderID,
-        allowsCredentialInteraction: Bool = false,
-        forceResetCredits: Bool = false
-    ) async throws -> QuotaSnapshot {
+    func fetchQuota(for provider: ProviderID, allowsCredentialInteraction: Bool = false, includeClaudeCredits: Bool = true) async throws -> QuotaSnapshot {
         switch provider.kind {
         case .claude:
-            return try await fetchClaudeQuota(
-                provider,
-                allowsCredentialInteraction: allowsCredentialInteraction,
-                forceResetCredits: forceResetCredits
-            )
+            return try await fetchClaudeQuota(provider, allowsCredentialInteraction: allowsCredentialInteraction,
+                                              includeCredits: includeClaudeCredits)
         case .codex: return try await fetchCodexQuota(provider)
         case .antigravity: return try await fetchAntigravityQuota()
         }
@@ -201,11 +128,7 @@ final class QuotaProvider: QuotaProviding {
         )
     }
 
-    private func fetchClaudeQuota(
-        _ provider: ProviderID,
-        allowsCredentialInteraction: Bool,
-        forceResetCredits: Bool = false
-    ) async throws -> QuotaSnapshot {
+    private func fetchClaudeQuota(_ provider: ProviderID, allowsCredentialInteraction: Bool, includeCredits: Bool) async throws -> QuotaSnapshot {
         let credential: Credential
         do {
             credential = try await credentialStore.credential(
@@ -231,11 +154,10 @@ final class QuotaProvider: QuotaProviding {
             )
         }
 
-        // Keep the regular 5-minute poll on the default User-Agent without
-        // `?cedar_ember=1`; banked resets are fetched separately at low frequency
-        // with the CLI User-Agent required by `cedar_ember`.
+        // The regular poll stays on the default User-Agent. Banked resets are
+        // read by a separate request only when the coordinator says it is due.
         let url = URL(string: "https://api.anthropic.com/api/oauth/usage")!
-        let snapshot: QuotaSnapshot
+        var snapshot: QuotaSnapshot
         do {
             let payload = try await requestJSON(url: url, credential: credential)
             snapshot = try requireRecognizedMetrics(
@@ -250,13 +172,11 @@ final class QuotaProvider: QuotaProviding {
                 "Claude is signed in, but its quota credential needs a CLI refresh."
             )
         }
-
-        let credits = await fetchClaudeResetCreditsIfNeeded(
-            for: provider,
-            credential: credential,
-            force: forceResetCredits
-        )
-        return snapshot.withResetCredits(credits)
+        if includeCredits, let reading = await fetchClaudeCreditReading(credential: credential) {
+            snapshot.resetCredits = reading
+            snapshot.claudeCreditsConfirmed = true
+        }
+        return snapshot
     }
 
     static func claudeCLIUserAgent(version: String?) -> String {
@@ -269,41 +189,25 @@ final class QuotaProvider: QuotaProviding {
         if let cached = cliUserAgentLock.withLock({ cachedClaudeCLIUserAgent }), now < cached.expiresAt {
             return cached.value
         }
-
-        let version = await runner.claudeCLIVersion()
-        let ua = Self.claudeCLIUserAgent(version: version)
+        let ua = Self.claudeCLIUserAgent(version: await runner.claudeCLIVersion())
         cliUserAgentLock.withLock {
             cachedClaudeCLIUserAgent = (ua, now.addingTimeInterval(Self.cliVersionCacheTTL))
         }
         return ua
     }
 
-    /// Banked resets are a display extra: a failure here must never fail the quota.
-    /// Anthropic's `cedar_ember` endpoint requires a `claude-cli/<version>` User-Agent
-    /// (otherwise it returns `eligible: false, ineligible_reason: "surface"`).
-    private func fetchClaudeResetCreditsIfNeeded(
-        for provider: ProviderID,
-        credential: Credential,
-        force: Bool,
-        now: Date = Date()
-    ) async -> [ResetCredit] {
-        guard claudeResetCreditsCache.shouldFetch(for: provider, force: force, now: now) else {
-            return claudeResetCreditsCache.cachedCredits(for: provider, now: now)
-        }
+    /// Anthropic returns `cedar_ember` grants only to a `claude-cli/<version>`
+    /// User-Agent (otherwise `eligible: false, ineligible_reason: "surface"`,
+    /// verified 2026-12-23). That agent gets ~8x longer 429 cooldowns, so this
+    /// runs only when the coordinator's 2-hour credit check is due. Display
+    /// extra: a failure returns nil (unknown) and never fails the quota.
+    private func fetchClaudeCreditReading(credential: Credential) async -> [ResetCredit]? {
         let url = URL(string: "https://api.anthropic.com/api/oauth/usage?cedar_ember=1&skip_spend=1")!
-        let userAgent = await resolvedClaudeCLIUserAgent(now: now)
-        do {
-            let payload = try await requestJSON(url: url, credential: credential, userAgent: userAgent)
-            let credits = Self.parseClaudeResetCredits(payload, now: now)
-            claudeResetCreditsCache.recordSuccess(credits: credits, for: provider, now: now)
-            return credits
-        } catch QuotaProviderError.rateLimited(_, let retryAfter) {
-            claudeResetCreditsCache.recordFailure(for: provider, retryAfter: retryAfter, isRateLimited: true, now: now)
-            return claudeResetCreditsCache.cachedCredits(for: provider, now: now)
-        } catch {
-            claudeResetCreditsCache.recordFailure(for: provider, isRateLimited: false, now: now)
-            return claudeResetCreditsCache.cachedCredits(for: provider, now: now)
+        let userAgent = await resolvedClaudeCLIUserAgent()
+        guard let payload = try? await requestJSON(url: url, credential: credential, userAgent: userAgent) else {
+            return nil
         }
+        return Self.claudeCreditReading(payload)
     }
 
     private func fetchCodexQuota(_ provider: ProviderID) async throws -> QuotaSnapshot {
@@ -355,23 +259,43 @@ final class QuotaProvider: QuotaProviding {
     /// only active (`!paused`), unredeemed (`resets_left > 0`), unexpired grants,
     /// soonest expiry first (non-expiring last).
     static func parseClaudeResetCredits(_ payload: Any, now: Date = Date()) -> [ResetCredit] {
+        claudeCreditReading(payload, now: now) ?? []
+    }
+
+    /// An unavailable or incomplete reading is not proof of zero usable grants.
+    static func claudeCreditReading(_ payload: Any, now: Date = Date()) -> [ResetCredit]? {
+        // JSONSerialization bridges 0 and 1 to Bool too. Require an actual JSON boolean.
+        func boolean(_ value: Any?) -> Bool? {
+            guard let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() else { return nil }
+            return number.boolValue
+        }
         guard let root = payload as? [String: Any],
               let cedar = root["cedar_ember"] as? [String: Any],
-              (cedar["eligible"] as? Bool) == true,
-              let grants = cedar["grants"] as? [[String: Any]] else { return [] }
+              boolean(cedar["eligible"]) == true,
+              let grants = cedar["grants"] as? [[String: Any]] else { return nil }
         let withFraction = ISO8601DateFormatter()
         withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let plain = ISO8601DateFormatter()
-        return grants.compactMap { item -> ResetCredit? in
-            let left = (item["resets_left"] as? NSNumber)?.intValue ?? 0
-            guard left > 0 else { return nil }
-            if (item["paused"] as? Bool) == true { return nil }
+        var credits: [ResetCredit] = []
+        var total = 0
+        for (index, item) in grants.enumerated() {
+            guard let count = item["resets_left"] as? NSNumber,
+                  CFGetTypeID(count) != CFBooleanGetTypeID(),
+                  let left = Int(exactly: count), left >= 0 else { return nil }
+            if let value = item["paused"] {
+                guard let paused = boolean(value) else { return nil }
+                if paused { continue }
+            }
+            if left == 0 { continue }
             var expiry: Date?
-            if let raw = item["ends_at"] as? String, !raw.isEmpty {
-                guard let parsed = withFraction.date(from: raw) ?? plain.date(from: raw),
-                      parsed > now else { return nil }
+            if let value = item["ends_at"], !(value is NSNull) {
+                guard let raw = value as? String,
+                      let parsed = withFraction.date(from: raw) ?? plain.date(from: raw) else { return nil }
+                if parsed <= now { continue }
                 expiry = parsed
             }
+            guard left <= Int.max - total else { return nil }
+            total += left
             let rawLabel = (item["label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let title: String
             switch item["type"] as? String {
@@ -380,10 +304,30 @@ final class QuotaProvider: QuotaProviding {
             case "session": title = "Session reset"
             default: title = rawLabel.isEmpty ? "Rate limit reset" : rawLabel
             }
-            let id = (item["id"] as? String) ?? title
-            return ResetCredit(id: id, title: title, expiresAt: expiry, count: left)
+            let id = (item["id"] as? String) ?? "grant-\(index)"
+            credits.append(ResetCredit(id: id, title: title, expiresAt: expiry, count: left))
         }
-        .sorted { ($0.expiresAt ?? .distantFuture) < ($1.expiresAt ?? .distantFuture) }
+        return credits.sorted { ($0.expiresAt ?? .distantFuture) < ($1.expiresAt ?? .distantFuture) }
+    }
+
+    /// Accept only a single explicit banked-reset count. Ordinary session and
+    /// weekly reset timestamps in /usage say nothing about available grants.
+    static func claudeCLIResetCredits(_ output: String) -> [ResetCredit]? {
+        let lines = output.lowercased().split(whereSeparator: \.isNewline)
+            .filter { $0.contains("banked reset") }
+        guard lines.count == 1, let line = lines.first else { return nil }
+        let words = line.split(whereSeparator: \.isWhitespace)
+        let raw: Substring
+        if words.count == 3, words[0] == "banked", words[1] == "resets:" {
+            raw = words[2]
+        } else if words.count == 4, words[1] == "banked", words[2] == "resets", words[3] == "available" {
+            raw = words[0]
+        } else {
+            return nil
+        }
+        guard let count = Int(raw), count >= 0, String(count) == raw else { return nil }
+        if count == 0 { return [] }
+        return [ResetCredit(id: "claude-cli", title: "Banked resets", expiresAt: nil, count: count)]
     }
 
     /// POST `wham/rate-limit-reset-credits/consume` (shape taken from the Codex CLI:
@@ -438,11 +382,10 @@ final class QuotaProvider: QuotaProviding {
         }
         if url.host == "api.anthropic.com", url.path == "/api/oauth/usage" {
             request.setValue("oauth-2025-04-20", forHTTPHeaderField: "anthropic-beta")
-            // Regular 5-minute polls intentionally omit the CLI User-Agent.
-            // Measured 2026-08-04 against this endpoint while limited: the CLI
-            // user agent returned Retry-After 3480s, the default agent 411s, in
-            // both request orders. Only the low-frequency `cedar_ember` fetch
-            // passes a `claude-cli/<version>` User-Agent explicitly.
+            // Regular polls intentionally keep the default User-Agent. Measured
+            // 2026-08-04 against this endpoint while limited: the CLI user agent
+            // returned Retry-After 3480s, the default agent 411s, in both request
+            // orders. Only the 2-hourly `cedar_ember` read passes `claude-cli/`.
         }
         if let accountID = credential.accountID, !accountID.isEmpty {
             request.setValue(accountID, forHTTPHeaderField: "ChatGPT-Account-Id")
@@ -542,14 +485,16 @@ final class QuotaProvider: QuotaProviding {
     /// instead of the moving timestamp. A populated `five_hour` still parses
     /// through the generic path.
     func claudeSnapshot(payload: Any, source: String, corroboratingSource: String?, message: String?, now: Date = Date()) -> QuotaSnapshot {
-        let credits = Self.parseClaudeResetCredits(payload, now: now)
-        let base = snapshot(
+        let reading = Self.claudeCreditReading(payload, now: now)
+        let credits = reading ?? []
+        var base = snapshot(
             tool: .claude,
             source: source,
             corroboratingSource: corroboratingSource,
             payload: payload,
             message: message
         ).withResetCredits(credits)
+        base.claudeCreditsConfirmed = reading != nil
         // No usable 5h window when either the slot is an explicit `null`, or the
         // API returns a *populated* `five_hour` with no `resets_at` (e.g. right
         // after a window expires, or before the first request of a window: it
@@ -585,7 +530,8 @@ final class QuotaProvider: QuotaProviding {
             extras: base.extras,
             rawWindowKey: [base.primarySource, "idle"].joined(separator: "|"),
             message: base.message,
-            resetCredits: credits
+            resetCredits: credits,
+            claudeCreditsConfirmed: reading != nil
         )
     }
 
