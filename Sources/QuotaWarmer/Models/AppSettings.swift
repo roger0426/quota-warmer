@@ -73,6 +73,8 @@ struct AppSettings: @unchecked Sendable {
         static let settingsWindowPane = "settingsWindowPane"
         /// Show the Use button on banked resets in the main panel (default off).
         static let showResetCreditUseButton = "showResetCreditUseButton"
+        /// Experimental Plan fit card in History.
+        static let planFitExperimental = "planFitExperimental"
 
         // Hotkey
         static let globalHotKeyEnabled = "globalHotKeyEnabled"

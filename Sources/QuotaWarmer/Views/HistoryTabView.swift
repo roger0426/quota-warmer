@@ -12,6 +12,7 @@ struct HistoryTabView: View {
     @EnvironmentObject var appState: AppState
     @AppStorage("historyRange") private var rangeRaw = HistoryRange.week.rawValue
     @AppStorage("historyProvider") private var providerKey = HistoryTabView.allKey
+    @AppStorage(AppSettings.Key.planFitExperimental) private var planFitOn = false
     @State private var samplesByKey: [String: [QuotaSample]] = [:]
     @State private var loaded = false
     @State private var showImpact = false
@@ -58,6 +59,13 @@ struct HistoryTabView: View {
         return "\(providerKey)|\(range.rawValue)|\(offset)|\(fetches)"
     }
 
+    /// Any account's newest reading, so Plan fit recomputes on every poll.
+    private var planFitKey: String {
+        appState.providers
+            .map { "\($0.storageKey)=\(Int(appState.state(for: $0).lastSuccessfulFetch?.timeIntervalSince1970 ?? 0))" }
+            .joined(separator: ",")
+    }
+
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: DS.Page.spacing) {
@@ -68,6 +76,9 @@ struct HistoryTabView: View {
                 }
                 HistoryModeToggle(showImpact: $showImpact)
                 providerPicker
+                if planFitOn && !showImpact && appState.providers.contains(where: { $0.kind == .claude }) {
+                    PlanFitCard(providers: appState.providers, reloadKey: planFitKey)
+                }
                 if showImpact {
                     ImpactView(providers: selectedProviders)
                 } else {
