@@ -1959,6 +1959,28 @@
         }
       }
     },
+    "5h limit hits %lld (7d) · %lld (28d) · data on %lld of 28 days": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5h limit hits %lld (7d) · %lld (28d) · data on %lld of 28 days"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5s limit aşımı %lld (7g) · %lld (28g) · 28 günün %lld gününde veri"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 小時撞到上限 %lld 次（7 天）· %lld 次（28 天）· 28 天中有 %lld 天有資料"
+          }
+        }
+      }
+    },
     "5h quota runs out before reset": {
       "localizations": {
         "en": {
@@ -2879,6 +2901,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "本時段已預熱%@"
+          }
+        }
+      }
+    },
+    "An estimate from the last 7 and 28 days of quota readings. An account is marked Low use when its weekly use stayed under 25% and it never hit a 5-hour limit. Two accounts on the same plan are replayed as one account to count how often its 5-hour window would have run out. Plans come from Claude Code's own cache (.claude.json); accounts signed in to the same Claude account are counted once.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An estimate from the last 7 and 28 days of quota readings. An account is marked Low use when its weekly use stayed under 25% and it never hit a 5-hour limit. Two accounts on the same plan are replayed as one account to count how often its 5-hour window would have run out. Plans come from Claude Code's own cache (.claude.json); accounts signed in to the same Claude account are counted once."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son 7 ve 28 günün kota okumalarından bir tahmin. Haftalık kullanımı %25'in altında kalan ve hiç 5 saatlik limite ulaşmayan hesap Az kullanım olarak işaretlenir. Aynı plandaki iki hesap, 5 saatlik pencerenin ne sıklıkla biteceğini saymak için tek hesapmış gibi yeniden oynatılır. Planlar Claude Code'un kendi önbelleğinden (.claude.json) okunur; aynı Claude hesabına giriş yapmış hesaplar bir kez sayılır."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據最近 7 天與 28 天的額度讀數估計。週用量一直低於 25% 且從未撞到 5 小時上限的帳號，會標為「用量偏低」。同方案的兩個帳號會合併成一個帳號重新模擬，計算 5 小時窗口會用完幾次。方案取自 Claude Code 自己的快取（.claude.json）；登入同一個 Claude 帳號的多個帳號只計一次。"
           }
         }
       }
@@ -4841,6 +4885,28 @@
         }
       }
     },
+    "Different or unknown plans: their percentages can't be added.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Different or unknown plans: their percentages can't be added."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farklı veya bilinmeyen planlar: yüzdeleri toplanamaz."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方案不同或未知，百分比無法相加。"
+          }
+        }
+      }
+    },
     "Dismiss": {
       "localizations": {
         "en": {
@@ -5127,6 +5193,28 @@
         }
       }
     },
+    "Experimental": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deneysel"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實驗性"
+          }
+        }
+      }
+    },
     "Expired": {
       "localizations": {
         "en": {
@@ -5189,6 +5277,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯出診斷資料…"
+          }
+        }
+      }
+    },
+    "Feedback saved with these numbers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback saved with these numbers."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri bildirim bu sayılarla kaydedildi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已連同這些數字儲存回饋。"
           }
         }
       }
@@ -5589,6 +5699,28 @@
         }
       }
     },
+    "High confidence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High confidence"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüksek güven"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可信度高"
+          }
+        }
+      }
+    },
     "Highest window peak %lld%%": {
       "localizations": {
         "en": {
@@ -5919,6 +6051,28 @@
         }
       }
     },
+    "If %@ and %@ were one account": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If %@ and %@ were one account"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ve %@ tek hesap olsaydı"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若 %@ 與 %@ 合併成一個帳號"
+          }
+        }
+      }
+    },
     "Impact": {
       "localizations": {
         "en": {
@@ -5937,6 +6091,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "成效"
+          }
+        }
+      }
+    },
+    "In History, estimate whether a Claude account is barely used or two would fit in one": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In History, estimate whether a Claude account is barely used or two would fit in one"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmiş'te bir Claude hesabının az kullanılıp kullanılmadığını veya iki hesabın teke sığıp sığmayacağını tahmin et"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 History 估計某個 Claude 帳號是否用量偏低，或兩個帳號能否合併成一個"
           }
         }
       }
@@ -6069,6 +6245,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "這樣可以嗎？"
+          }
+        }
+      }
+    },
+    "Is this right?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is this right?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu doğru mu?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個判斷對嗎？"
           }
         }
       }
@@ -6311,6 +6509,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "語言"
+          }
+        }
+      }
+    },
+    "Last 28 days: %lld of %lld windows would hit the 5h limit, overflowing by about %@ full windows · busiest 7 days %@ of one weekly quota": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 28 days: %lld of %lld windows would hit the 5h limit, overflowing by about %@ full windows · busiest 7 days %@ of one weekly quota"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son 28 gün: %lld / %lld pencere 5s limitine ulaşırdı, yaklaşık %@ tam pencere kadar taşardı · en yoğun 7 gün tek haftalık kotanın %@ kadarı"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 28 天：會有 %lld 個窗口撞到 5 小時上限（共 %lld 個），超出量約 %@ 個完整窗口 · 最忙的 7 天用掉一個帳號週額度的 %@"
           }
         }
       }
@@ -6755,6 +6975,50 @@
         }
       }
     },
+    "Low confidence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low confidence"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düşük güven"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可信度低"
+          }
+        }
+      }
+    },
+    "Low use": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low use"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az kullanım"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用量偏低"
+          }
+        }
+      }
+    },
     "MORNING PRE-WARM": {
       "localizations": {
         "en": {
@@ -6861,6 +7125,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "手動重新整理"
+          }
+        }
+      }
+    },
+    "Medium confidence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium confidence"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orta güven"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可信度中"
           }
         }
       }
@@ -7613,6 +7899,28 @@
         }
       }
     },
+    "No Claude accounts to compare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Claude accounts to compare."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karşılaştırılacak Claude hesabı yok."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可比較的 Claude 帳號。"
+          }
+        }
+      }
+    },
     "No events match this filter": {
       "localizations": {
         "en": {
@@ -7987,6 +8295,28 @@
         }
       }
     },
+    "Not right": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not right"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doğru değil"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不準"
+          }
+        }
+      }
+    },
     "Not signed in": {
       "localizations": {
         "en": {
@@ -8291,6 +8621,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "平均而言，每個時段%@在重置前用到多滿。偏低表示額度沒用完；偏高表示大部分都用掉了。"
+          }
+        }
+      }
+    },
+    "One account would likely have been enough.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One account would likely have been enough."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muhtemelen tek hesap yeterli olurdu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一個帳號可能就夠用。"
+          }
+        }
+      }
+    },
+    "One account would not have been enough.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One account would not have been enough."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek hesap yeterli olmazdı."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一個帳號不夠用。"
           }
         }
       }
@@ -8929,6 +9303,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "為每個工具選擇模式。之後隨時可在該工具的分頁中變更。"
+          }
+        }
+      }
+    },
+    "Plan Fit (Experimental)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan Fit (Experimental)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan Uyumu (Deneysel)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方案適配（實驗性）"
+          }
+        }
+      }
+    },
+    "Plan fit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan fit"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan uyumu"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方案適配"
           }
         }
       }
@@ -9725,6 +10143,28 @@
         }
       }
     },
+    "Readings on %lld days were identical in both accounts (one Claude account signed in twice); counted once.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Readings on %lld days were identical in both accounts (one Claude account signed in twice); counted once."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld günün okumaları iki hesapta aynıydı (bir Claude hesabına iki kez giriş yapılmış); bir kez sayıldı."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有 %lld 天兩個帳號的讀數完全相同（同一個 Claude 帳號登入了兩次），只計一次。"
+          }
+        }
+      }
+    },
     "Reads the latest session (5h) and weekly quota for an account: used and left percent, reset time and freshness.": {
       "localizations": {
         "en": {
@@ -10051,6 +10491,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新命名"
+          }
+        }
+      }
+    },
+    "Renews around %@ if billed monthly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renews around %@ if billed monthly"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aylık faturalanıyorsa %@ civarında yenilenir"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若為月繳，約 %@ 續約"
           }
         }
       }
@@ -10513,6 +10975,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "系統"
+          }
+        }
+      }
+    },
+    "Same Claude account as %@; counted once.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same Claude account as %@; counted once."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile aynı Claude hesabı; bir kez sayıldı."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與 %@ 是同一個 Claude 帳號，只計一次。"
           }
         }
       }
@@ -12915,6 +13399,28 @@
         }
       }
     },
+    "Useful": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Useful"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faydalı"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有用"
+          }
+        }
+      }
+    },
     "Using even spacing until each account has 3 usable windows in 28 days.": {
       "localizations": {
         "en": {
@@ -13835,6 +14341,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "已達每週額度上限，等待 %@ 的每週重置"
+          }
+        }
+      }
+    },
+    "Weekly peak %@ (7d) · %@ (28d)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly peak %@ (7d) · %@ (28d)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftalık zirve %@ (7g) · %@ (28g)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週用量最高 %@（7 天）· %@（28 天）"
           }
         }
       }

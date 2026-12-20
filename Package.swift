@@ -28,6 +28,7 @@ let package = Package(
                 "Models/IntegrationCommand.swift",
                 "Models/LegacyDataMigration.swift",
                 "Models/OnboardingFlow.swift",
+                "Models/PlanFit.swift",
                 "Models/ProviderAccount.swift",
                 "Models/QuotaAlerts.swift",
                 "Models/QuotaDisplay.swift",

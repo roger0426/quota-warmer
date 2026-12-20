@@ -35,6 +35,7 @@ struct SettingsTabView: View {
     @AppStorage(QuotaUsageLevel.warningPercentKey) private var warningPercent: Int = QuotaUsageLevel.defaultWarningPercent
     @AppStorage(QuotaDisplay.menuBarStyleKey) private var menuBarStyleRaw = QuotaDisplay.MenuBarStyle.gauge.rawValue
     @AppStorage(AppSettings.Key.showResetCreditUseButton) private var showResetCreditUseButton = AppSettings.defaultShowResetCreditUseButton
+    @AppStorage(AppSettings.Key.planFitExperimental) private var planFitOn = false
     @State private var language = AppLanguage.stored()
     @AppStorage(AppearanceMode.defaultsKey) private var appearanceRaw = AppearanceMode.system.rawValue
 
@@ -165,6 +166,14 @@ struct SettingsTabView: View {
                     row(icon: "arrow.counterclockwise.circle", title: "Show Reset Use Button",
                         subtitle: "Show the Use button on banked resets (off: redeem in the provider's app)") {
                         Toggle(isOn: $showResetCreditUseButton) { Text("Show Reset Use Button") }.labelsHidden()
+                            .toggleStyle(.switch).scaleEffect(0.75).tint(DS.C.green)
+                    }
+
+                    Divider().background(DS.C.border).padding(.leading, 36)
+
+                    row(icon: "testtube.2", title: "Plan Fit (Experimental)",
+                        subtitle: "In History, estimate whether a Claude account is barely used or two would fit in one") {
+                        Toggle(isOn: $planFitOn) { Text("Plan Fit (Experimental)") }.labelsHidden()
                             .toggleStyle(.switch).scaleEffect(0.75).tint(DS.C.green)
                     }
                 }
