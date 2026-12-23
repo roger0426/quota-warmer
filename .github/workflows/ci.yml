@@ -38,7 +38,9 @@ jobs:
       - name: Set build number
         # CFBundleVersion = commits reachable from HEAD, so every build of a
         # later commit is newer (macOS uses it to replace a cached widget).
-        run: echo "BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+        run: |
+          echo "BUILD_NUMBER=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          echo "GIT_COMMIT=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_ENV"
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.3.app
@@ -74,6 +76,7 @@ jobs:
             -destination "generic/platform=macOS" \
             CODE_SIGNING_ALLOWED=NO \
             CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
+            GIT_COMMIT="${GIT_COMMIT}" \
             build
 
       - name: Build Release
@@ -86,6 +89,7 @@ jobs:
             -destination "generic/platform=macOS" \
             CODE_SIGNING_ALLOWED=NO \
             CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
+            GIT_COMMIT="${GIT_COMMIT}" \
             build
 
       - name: Package ad-hoc signed app
@@ -99,6 +103,7 @@ jobs:
           BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "${APP_PATH}/Contents/Info.plist")
           echo "Packaging ${APP_NAME} ${VERSION} (${BUILD})"
           test "${BUILD}" = "${BUILD_NUMBER}"
+          test "$(/usr/libexec/PlistBuddy -c "Print QWGitCommit" "${APP_PATH}/Contents/Info.plist")" = "${GIT_COMMIT}"
           # Inside out, never --deep: a deep re-sign would drop the widget's
           # sandbox entitlements, and macOS does not load an unsandboxed widget.
           APPEX="${APP_PATH}/Contents/PlugIns/QuotaWarmerWidget.appex"

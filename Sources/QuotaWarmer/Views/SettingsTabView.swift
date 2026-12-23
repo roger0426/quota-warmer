@@ -430,14 +430,7 @@ struct SettingsTabView: View {
         }
     }
 
-    private var appVersion: String {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
-        if let build = info?["CFBundleVersion"] as? String, build != version {
-            return "\(version) (\(build))"
-        }
-        return version
-    }
+    private var appVersion: String { DiagnosticsExport.appVersion }
 
     // MARK: - History
 

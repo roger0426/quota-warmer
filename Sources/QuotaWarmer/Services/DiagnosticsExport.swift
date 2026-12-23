@@ -14,9 +14,18 @@ enum DiagnosticsExport {
 
     static var appVersion: String {
         let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "unknown"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(version) (\(build))"
+        return formatVersion(
+            version: info?["CFBundleShortVersionString"] as? String ?? "unknown",
+            build: info?["CFBundleVersion"] as? String ?? "?",
+            commit: info?["QWGitCommit"] as? String
+        )
+    }
+
+    /// "2.1.0 (157 · 88a24c7)". Build numbers are commit counts and can repeat
+    /// across branches, so the commit hash is what identifies a build.
+    static func formatVersion(version: String, build: String, commit: String?) -> String {
+        let hash = commit?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return hash.isEmpty ? "\(version) (\(build))" : "\(version) (\(build) · \(hash))"
     }
 
     static var macOSVersion: String { ProcessInfo.processInfo.operatingSystemVersionString }

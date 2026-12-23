@@ -8,11 +8,15 @@ options:
 
 # One version for the app and the widget. MARKETING_VERSION is bumped by hand
 # (with a vX.Y.Z tag); CURRENT_PROJECT_VERSION is only the fallback build
-# number: CI and scripts/local-package.command pass the commit count instead.
+# number: CI and scripts/local-package.command pass the commit count instead,
+# plus GIT_COMMIT.
 settings:
   base:
-    MARKETING_VERSION: "2.0.0"
+    MARKETING_VERSION: "2.1.0"
     CURRENT_PROJECT_VERSION: "2"
+    # Short commit hash shown next to the build number. Build numbers are
+    # commit counts, so two branches can share one; the hash tells them apart.
+    GIT_COMMIT: ""
 
 targets:
   QuotaWarmer:
@@ -27,11 +31,12 @@ targets:
     info:
       path: Sources/QuotaWarmer/Info.plist
       properties:
-        CFBundleDisplayName: QuotaWarmer
+        CFBundleDisplayName: Quota Warmer+
         CFBundleName: QuotaWarmer
         CFBundleIdentifier: io.github.roger0426.quotawarmer
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        QWGitCommit: "$(GIT_COMMIT)"
         CFBundleLocalizations:
           - en
           - tr
@@ -73,7 +78,7 @@ targets:
     info:
       path: Sources/QuotaWarmerWidget/Info.plist
       properties:
-        CFBundleDisplayName: QuotaWarmer
+        CFBundleDisplayName: Quota Warmer+
         CFBundleName: QuotaWarmerWidget
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"

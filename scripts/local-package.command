@@ -25,6 +25,7 @@ xcodebuild -project QuotaWarmer.xcodeproj \
   -configuration Release \
   -derivedDataPath "$BUILD_DIR" \
   CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" \
+  GIT_COMMIT="$(git rev-parse --short=7 HEAD)" \
   build
 
 # Quit the running instance first. macOS will not start a second copy of an app
