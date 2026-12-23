@@ -294,7 +294,7 @@ access_token=private-value
         ]
         let realClaudeCredits = QuotaProvider.parseClaudeResetCredits(realClaudePayload, now: claudeNow)
         require(realClaudeCredits.count == 2, "Real cedar_ember payload should parse both active grants")
-        require(realClaudeCredits[0].title == "Full reset", "Known type should produce concise pill title instead of verbose label")
+        require(realClaudeCredits[0].title == "Full reset (Weekly + 5 hr)", "Known type should produce concise pill title instead of verbose label")
         require(realClaudeCredits[0].expiresAt != nil, "+00:00 ends_at should parse cleanly")
         require(realClaudeCredits[1].title == "Bonus reset", "Unknown type should fall back to grant label")
 

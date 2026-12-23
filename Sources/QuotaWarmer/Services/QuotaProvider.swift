@@ -299,9 +299,9 @@ final class QuotaProvider: QuotaProviding {
             let rawLabel = (item["label"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let title: String
             switch item["type"] as? String {
-            case "full": title = "Full reset"
+            case "full": title = "Full reset (Weekly + 5 hr)"
             case "weekly": title = "Weekly reset"
-            case "session": title = "Session reset"
+            case "session": title = "5 hr reset"
             default: title = rawLabel.isEmpty ? "Rate limit reset" : rawLabel
             }
             let id = (item["id"] as? String) ?? "grant-\(index)"
