@@ -182,7 +182,8 @@ final class QuotaPollingCoordinator {
         do {
             let snapshot = try await quotaProvider.fetchQuota(
                 for: tool,
-                allowsCredentialInteraction: allowsCredentialInteraction
+                allowsCredentialInteraction: allowsCredentialInteraction,
+                forceResetCredits: force
             )
             clearQuotaBackoff(for: state)
             clearAuthRetry(for: state)

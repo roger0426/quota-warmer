@@ -324,6 +324,32 @@ class WarmupRunner {
         return result.exitCode == 0
     }
 
+    /// Reads the installed Claude Code version (`claude --version`, e.g.
+    /// `"2.1.334 (Claude Code)"` → `"2.1.334"`). Used to build the CLI
+    /// User-Agent required by Anthropic's `cedar_ember` endpoint.
+    func claudeCLIVersion() async -> String? {
+        guard let cliURL = await resolveCLI(named: "claude") else { return nil }
+        let result = await runCLI(
+            [cliURL.path, "--version"],
+            pathPrefix: cliURL.deletingLastPathComponent().path,
+            currentDirectoryURL: nil,
+            timeout: 5
+        )
+        guard result.exitCode == 0 else { return nil }
+        return Self.parseClaudeCLIVersion(result.output)
+    }
+
+    static func parseClaudeCLIVersion(_ output: String) -> String? {
+        let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let token = trimmed.split(whereSeparator: \.isWhitespace).first else { return nil }
+        let version = String(token)
+        let parts = version.split(separator: ".")
+        guard parts.count >= 2, parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }) else {
+            return nil
+        }
+        return version
+    }
+
     /// A CLI run: the argument vector that is executed and the one-line form
     /// shown in the warm-up log and History.
     struct CLIInvocation {

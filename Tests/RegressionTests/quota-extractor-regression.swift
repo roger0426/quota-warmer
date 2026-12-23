@@ -262,10 +262,74 @@ access_token=private-value
         let ineligiblePayload: [String: Any] = [
             "cedar_ember": [
                 "eligible": false,
+                "ineligible_reason": "surface",
                 "grants": [["id": "x", "label": "Full reset", "resets_left": 1, "paused": false, "ends_at": "2026-12-10T00:00:00Z"]]
             ]
         ]
         require(QuotaProvider.parseClaudeResetCredits(ineligiblePayload, now: claudeNow).isEmpty, "Ineligible cedar_ember must return no credits")
+
+        // Real Anthropic `cedar_ember` grant shape: verbose label + `+00:00` offset.
+        let realClaudePayload: [String: Any] = [
+            "cedar_ember": [
+                "eligible": true,
+                "grants": [
+                    [
+                        "id": "full-reset-2611",
+                        "label": "One full limit reset (November 2026)",
+                        "type": "full",
+                        "resets_left": 1,
+                        "paused": false,
+                        "ends_at": "2026-12-10T22:00:00+00:00"
+                    ],
+                    [
+                        "id": "custom-1",
+                        "label": "Bonus reset",
+                        "type": "unknown_kind",
+                        "resets_left": 1,
+                        "paused": false,
+                        "ends_at": "2026-12-20T00:00:00+00:00"
+                    ]
+                ]
+            ]
+        ]
+        let realClaudeCredits = QuotaProvider.parseClaudeResetCredits(realClaudePayload, now: claudeNow)
+        require(realClaudeCredits.count == 2, "Real cedar_ember payload should parse both active grants")
+        require(realClaudeCredits[0].title == "Full reset", "Known type should produce concise pill title instead of verbose label")
+        require(realClaudeCredits[0].expiresAt != nil, "+00:00 ends_at should parse cleanly")
+        require(realClaudeCredits[1].title == "Bonus reset", "Unknown type should fall back to grant label")
+
+        // Claude CLI version & User-Agent formatting for `cedar_ember` surface gate.
+        require(WarmupRunner.parseClaudeCLIVersion("2.1.334 (Claude Code)\n") == "2.1.334",
+                "parseClaudeCLIVersion should extract semver token")
+        require(WarmupRunner.parseClaudeCLIVersion("not-a-version") == nil,
+                "parseClaudeCLIVersion should reject non-semver output")
+        require(QuotaProvider.claudeCLIUserAgent(version: "2.1.334") == "claude-cli/2.1.334 (external, cli)",
+                "claudeCLIUserAgent should format version as claude-cli UA")
+        require(QuotaProvider.claudeCLIUserAgent(version: nil) == "claude-cli/\(QuotaProvider.fallbackClaudeCLIVersion) (external, cli)",
+                "claudeCLIUserAgent should fall back when CLI version is nil")
+
+        // Low-frequency Claude reset credits cache policy.
+        let creditsCache = ClaudeResetCreditsCache()
+        let claudeProvider = ProviderID.default(.claude)
+        let t0 = Date(timeIntervalSince1970: 1_796_000_000)
+        require(creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0),
+                "Empty ClaudeResetCreditsCache should trigger an initial fetch")
+        let shortExpiry = ResetCredit(id: "short", title: "Full reset", expiresAt: t0.addingTimeInterval(1800), count: 1)
+        let longExpiry = ResetCredit(id: "long", title: "Weekly reset", expiresAt: t0.addingTimeInterval(86400), count: 1)
+        creditsCache.recordSuccess(credits: [shortExpiry, longExpiry], for: claudeProvider, now: t0, refreshInterval: 7200)
+        require(!creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0.addingTimeInterval(3600)),
+                "Fresh cache should skip routine polls within TTL")
+        require(creditsCache.shouldFetch(for: claudeProvider, force: true, now: t0.addingTimeInterval(60)),
+                "Manual refresh (force=true) should bypass cache TTL")
+        require(creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0.addingTimeInterval(7200)),
+                "Cache should refetch once TTL elapses")
+        require(creditsCache.cachedCredits(for: claudeProvider, now: t0.addingTimeInterval(2000)).map(\.id) == ["long"],
+                "Cached read should drop credits that expired since the last fetch")
+        creditsCache.recordFailure(for: claudeProvider, retryAfter: 120, isRateLimited: true, now: t0.addingTimeInterval(7200))
+        require(!creditsCache.shouldFetch(for: claudeProvider, force: false, now: t0.addingTimeInterval(7200 + 600)),
+                "Rate-limit backoff should respect minimum cooldown even for small Retry-After")
+        require(creditsCache.cachedCredits(for: claudeProvider, now: t0.addingTimeInterval(7200 + 600)).map(\.id) == ["long"],
+                "Failed refresh should preserve previously cached unexpired credits")
         require(wham.weekly?.name == "Weekly", "Codex wham secondary window should be weekly")
 
         var whamLaterPayload = whamPayload
@@ -1095,10 +1159,12 @@ access_token=private-value
                     < menuBarTextSource.range(of: "if let remaining = input.remainingFraction")!.lowerBound,
             "The menu bar must report a rolled-over window as restored before falling back to the stale percentage"
         )
+        let usageProviderSource = readSource("Sources/QuotaWarmer/Services/QuotaProvider.swift")
         require(
-            !readSource("Sources/QuotaWarmer/Services/QuotaProvider.swift")
-                .contains("forHTTPHeaderField: \"User-Agent\""),
-            "Must not borrow the Claude Code user agent: measured 2026-08-04, it returns an ~8x longer Retry-After"
+            usageProviderSource.contains("let payload = try await requestJSON(url: url, credential: credential)")
+                && usageProviderSource.contains("URL(string: \"https://api.anthropic.com/api/oauth/usage\")!")
+                && !usageProviderSource.contains("claude-code/"),
+            "Regular Claude usage poll must stay on the default User-Agent without borrowing claude-code/ (measured 2026-08-04, ~8x longer Retry-After); only the low-frequency cedar_ember fetch uses claude-cli/"
         )
 
         // The bug the user actually hit: forcing the fetch through the backoff in
