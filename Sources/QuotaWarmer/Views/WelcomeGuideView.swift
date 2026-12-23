@@ -109,7 +109,7 @@ struct WelcomeGuideView: View {
 
     private var welcome: some View {
         Group {
-            body("QuotaWarmer lives in your menu bar and watches your Claude Code and Codex 5-hour quota windows, so you always know how much is left and when it resets.")
+            body("Quota Warmer+ lives in your menu bar and watches your Claude Code and Codex 5-hour quota windows, so you always know how much is left and when it resets.")
             body("It starts in Monitor mode, which only reads your quota and sends nothing. Automatic warm-up is an opt-in you can enable per tool.")
         }
     }
@@ -201,7 +201,7 @@ struct WelcomeGuideView: View {
                 }
             }
             Text("Is this allowed?").font(.system(size: 10, weight: .semibold)).foregroundStyle(DS.C.text)
-            body("QuotaWarmer uses capacity you already pay for, through the official CLI you're already signed into. It never bypasses or raises your limits, never shares or uploads your credentials, and sends nothing at all for tools left on Monitor or Off. Providers may change their APIs at any time; if automated warm-up is ever disallowed, set a tool to Monitor and QuotaWarmer keeps tracking your quota.")
+            body("Quota Warmer+ uses capacity you already pay for, through the official CLI you're already signed into. It never bypasses or raises your limits, never shares or uploads your credentials, and sends nothing at all for tools left on Monitor or Off. Providers may change their APIs at any time; if automated warm-up is ever disallowed, set a tool to Monitor and Quota Warmer+ keeps tracking your quota.")
         }
     }
 
@@ -236,7 +236,7 @@ struct WelcomeGuideView: View {
             }
             card {
                 Text("Keychain").font(.system(size: 11, weight: .medium)).foregroundStyle(DS.C.text)
-                Text("To read your quota, QuotaWarmer reads the sign-in token Claude Code and Codex already store on your Mac (Keychain or their auth files). The token is only sent to the provider's own usage endpoint. macOS may ask once for your login password when you press Refresh; background checks never show a Keychain prompt.")
+                Text("To read your quota, Quota Warmer+ reads the sign-in token Claude Code and Codex already store on your Mac (Keychain or their auth files). The token is only sent to the provider's own usage endpoint. macOS may ask once for your login password when you press Refresh; background checks never show a Keychain prompt.")
                     .font(.system(size: 10)).foregroundStyle(DS.C.textSub)
                     .fixedSize(horizontal: false, vertical: true)
             }

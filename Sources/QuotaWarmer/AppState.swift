@@ -206,7 +206,7 @@ final class AppState: ObservableObject, CoordinatorHost {
             state.weeklyResetCheckAt = nil
             quota.clearAuthRetry(for: state)
             state.nextRefreshAt = nil
-            events.addHistory(tool: tool, kind: .quotaFetch, title: "Monitoring off", detail: "QuotaWarmer will not watch this tool")
+            events.addHistory(tool: tool, kind: .quotaFetch, title: "Monitoring off", detail: "Quota Warmer+ will not watch this tool")
         case .monitor:
             events.addHistory(tool: tool, kind: .quotaFetch, title: "Monitor only", detail: "Watching quota; automatic warm-up off")
             Task { await quota.refreshQuota(for: tool, allowAutomaticWarmup: false) }

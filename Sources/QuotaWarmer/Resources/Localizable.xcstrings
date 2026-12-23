@@ -463,24 +463,24 @@
         }
       }
     },
-    "%@ opens QuotaWarmer": {
+    "%@ opens Quota Warmer+": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ opens QuotaWarmer"
+            "value": "%@ opens Quota Warmer+"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ QuotaWarmer’ı açar"
+            "value": "%@ Quota Warmer+’ı açar"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 開啟 QuotaWarmer"
+            "value": "%@ 開啟 Quota Warmer+"
           }
         }
       }
@@ -1761,24 +1761,24 @@
         }
       }
     },
-    "30 minutes left in your 5h quota window. QuotaWarmer will auto-trigger at reset.": {
+    "30 minutes left in your 5h quota window. Quota Warmer+ will auto-trigger at reset.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 minutes left in your 5h quota window. QuotaWarmer will auto-trigger at reset."
+            "value": "30 minutes left in your 5h quota window. Quota Warmer+ will auto-trigger at reset."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 saatlik kota penceresinde 30 dakika kaldı. QuotaWarmer sıfırlanmada otomatik olarak tetiklenecek."
+            "value": "5 saatlik kota penceresinde 30 dakika kaldı. Quota Warmer+ sıfırlanmada otomatik olarak tetiklenecek."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 小時額度時段剩 30 分鐘。重置時 QuotaWarmer 會自動觸發。"
+            "value": "5 小時額度時段剩 30 分鐘。重置時 Quota Warmer+ 會自動觸發。"
           }
         }
       }
@@ -1893,24 +1893,24 @@
         }
       }
     },
-    "5-hour windows QuotaWarmer opened for you and the live quota confirmed. Missed or failed warm-ups are not counted.": {
+    "5-hour windows Quota Warmer+ opened for you and the live quota confirmed. Missed or failed warm-ups are not counted.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "5-hour windows QuotaWarmer opened for you and the live quota confirmed. Missed or failed warm-ups are not counted."
+            "value": "5-hour windows Quota Warmer+ opened for you and the live quota confirmed. Missed or failed warm-ups are not counted."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer’ın sizin için açtığı ve canlı kotanın doğruladığı 5 saatlik pencereler. Kaçırılan veya başarısız ısıtmalar sayılmaz."
+            "value": "Quota Warmer+’ın sizin için açtığı ve canlı kotanın doğruladığı 5 saatlik pencereler. Kaçırılan veya başarısız ısıtmalar sayılmaz."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 為你開啟、且經即時額度確認的 5 小時時段。未送出或失敗的預熱不計入。"
+            "value": "Quota Warmer+ 為你開啟、且經即時額度確認的 5 小時時段。未送出或失敗的預熱不計入。"
           }
         }
       }
@@ -2443,24 +2443,24 @@
         }
       }
     },
-    "About QuotaWarmer": {
+    "About Quota Warmer+": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About QuotaWarmer"
+            "value": "About Quota Warmer+"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer hakkında"
+            "value": "Quota Warmer+ hakkında"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "關於 QuotaWarmer"
+            "value": "關於 Quota Warmer+"
           }
         }
       }
@@ -4973,24 +4973,24 @@
         }
       }
     },
-    "Done. QuotaWarmer will pick this account up on its next check (or press Refresh).": {
+    "Done. Quota Warmer+ will pick this account up on its next check (or press Refresh).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Done. QuotaWarmer will pick this account up on its next check (or press Refresh)."
+            "value": "Done. Quota Warmer+ will pick this account up on its next check (or press Refresh)."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tamamlandı. QuotaWarmer bu hesabı bir sonraki kontrolünde alacak (ya da Yenile’ye basın)."
+            "value": "Tamamlandı. Quota Warmer+ bu hesabı bir sonraki kontrolünde alacak (ya da Yenile’ye basın)."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "完成。QuotaWarmer 會在下次檢查時納入這個帳號（或按「重新整理」）。"
+            "value": "完成。Quota Warmer+ 會在下次檢查時納入這個帳號（或按「重新整理」）。"
           }
         }
       }
@@ -5941,90 +5941,90 @@
         }
       }
     },
-    "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours.": {
+    "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
+            "value": "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kotanın zaman içinde ne kadarının kullanıldığı. Düz çizgi 5 saatlik penceredir — pencere sıfırlandığında 0’a döner; kesikli çizgi haftalık kotadır. Boşluklar QuotaWarmer’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir."
+            "value": "Kotanın zaman içinde ne kadarının kullanıldığı. Düz çizgi 5 saatlik penceredir — pencere sıfırlandığında 0’a döner; kesikli çizgi haftalık kotadır. Boşluklar Quota Warmer+’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "額度隨時間的使用量。實線是 5 小時時段——時段重置時會回到 0；虛線是每週額度。空白處是 QuotaWarmer 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。"
+            "value": "額度隨時間的使用量。實線是 5 小時時段——時段重置時會回到 0；虛線是每週額度。空白處是 Quota Warmer+ 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。"
           }
         }
       }
     },
-    "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color.": {
+    "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
+            "value": "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kotanın zaman içinde ne kadarının kullanıldığı. Düz çizgi 5 saatlik penceredir — pencere sıfırlandığında 0’a döner; kesikli çizgi haftalık kotadır. Boşluklar QuotaWarmer’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir. Her hesabın kendi rengi vardır."
+            "value": "Kotanın zaman içinde ne kadarının kullanıldığı. Düz çizgi 5 saatlik penceredir — pencere sıfırlandığında 0’a döner; kesikli çizgi haftalık kotadır. Boşluklar Quota Warmer+’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir. Her hesabın kendi rengi vardır."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "額度隨時間的使用量。實線是 5 小時時段——時段重置時會回到 0；虛線是每週額度。空白處是 QuotaWarmer 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。每個帳號有自己的顏色。"
+            "value": "額度隨時間的使用量。實線是 5 小時時段——時段重置時會回到 0；虛線是每週額度。空白處是 Quota Warmer+ 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。每個帳號有自己的顏色。"
           }
         }
       }
     },
-    "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours.": {
+    "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
+            "value": "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haftalık kotanın zaman içinde ne kadarının kullanıldığı. 30 günde 5 saatlik çizgi okunamayacak kadar sık sıfırlandığı için her pencerenin zirvesi için alttaki grafiğe bakın. Boşluklar QuotaWarmer’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir."
+            "value": "Haftalık kotanın zaman içinde ne kadarının kullanıldığı. 30 günde 5 saatlik çizgi okunamayacak kadar sık sıfırlandığı için her pencerenin zirvesi için alttaki grafiğe bakın. Boşluklar Quota Warmer+’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每週額度隨時間的使用量。在 30 天範圍內，5 小時線重置太頻繁而難以閱讀，請看下方圖表中各時段的高峰。空白處是 QuotaWarmer 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。"
+            "value": "每週額度隨時間的使用量。在 30 天範圍內，5 小時線重置太頻繁而難以閱讀，請看下方圖表中各時段的高峰。空白處是 Quota Warmer+ 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。"
           }
         }
       }
     },
-    "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color.": {
+    "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
+            "value": "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haftalık kotanın zaman içinde ne kadarının kullanıldığı. 30 günde 5 saatlik çizgi okunamayacak kadar sık sıfırlandığı için her pencerenin zirvesi için alttaki grafiğe bakın. Boşluklar QuotaWarmer’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir. Her hesabın kendi rengi vardır."
+            "value": "Haftalık kotanın zaman içinde ne kadarının kullanıldığı. 30 günde 5 saatlik çizgi okunamayacak kadar sık sıfırlandığı için her pencerenin zirvesi için alttaki grafiğe bakın. Boşluklar Quota Warmer+’ın kontrol etmediği zamanlardır (Mac uykudayken ya da uygulama kapalıyken); soluk noktalı bir çizgi, haftalık kotayı 12 saate kadar olan boşluklar boyunca birleştirir. Her hesabın kendi rengi vardır."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每週額度隨時間的使用量。在 30 天範圍內，5 小時線重置太頻繁而難以閱讀，請看下方圖表中各時段的高峰。空白處是 QuotaWarmer 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。每個帳號有自己的顏色。"
+            "value": "每週額度隨時間的使用量。在 30 天範圍內，5 小時線重置太頻繁而難以閱讀，請看下方圖表中各時段的高峰。空白處是 Quota Warmer+ 沒有在檢查的時間（Mac 睡眠或 app 關閉）；在 12 小時以內的空白，每週額度會以淡淡的點線連接。每個帳號有自己的顏色。"
           }
         }
       }
@@ -6931,24 +6931,24 @@
         }
       }
     },
-    "Log in with the account you want QuotaWarmer to watch here.": {
+    "Log in with the account you want Quota Warmer+ to watch here.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log in with the account you want QuotaWarmer to watch here."
+            "value": "Log in with the account you want Quota Warmer+ to watch here."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer’ın burada izlemesini istediğiniz hesapla oturum açın."
+            "value": "Quota Warmer+’ın burada izlemesini istediğiniz hesapla oturum açın."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在這裡用你要讓 QuotaWarmer 監看的帳號登入。"
+            "value": "在這裡用你要讓 Quota Warmer+ 監看的帳號登入。"
           }
         }
       }
@@ -9505,24 +9505,24 @@
         }
       }
     },
-    "Quit QuotaWarmer": {
+    "Quit Quota Warmer+": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit QuotaWarmer"
+            "value": "Quit Quota Warmer+"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer’dan çık"
+            "value": "Quota Warmer+’dan çık"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "結束 QuotaWarmer"
+            "value": "結束 Quota Warmer+"
           }
         }
       }
@@ -9791,244 +9791,244 @@
         }
       }
     },
-    "QuotaWarmer": {
+    "Quota Warmer+": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer"
+            "value": "Quota Warmer+"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer"
+            "value": "Quota Warmer+"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer"
+            "value": "Quota Warmer+"
           }
         }
       }
     },
-    "QuotaWarmer Settings": {
+    "Quota Warmer+ Settings": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer Settings"
+            "value": "Quota Warmer+ Settings"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer Ayarları"
+            "value": "Quota Warmer+ Ayarları"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 設定"
+            "value": "Quota Warmer+ 設定"
           }
         }
       }
     },
-    "QuotaWarmer hasn't completed a quota check recently — it may be offline or blocked.": {
+    "Quota Warmer+ hasn't completed a quota check recently — it may be offline or blocked.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer hasn't completed a quota check recently — it may be offline or blocked."
+            "value": "Quota Warmer+ hasn't completed a quota check recently — it may be offline or blocked."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer yakın zamanda bir kota kontrolünü tamamlayamadı — çevrimdışı ya da engellenmiş olabilir."
+            "value": "Quota Warmer+ yakın zamanda bir kota kontrolünü tamamlayamadı — çevrimdışı ya da engellenmiş olabilir."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 最近沒有完成額度檢查——可能離線或遭到封鎖。"
+            "value": "Quota Warmer+ 最近沒有完成額度檢查——可能離線或遭到封鎖。"
           }
         }
       }
     },
-    "QuotaWarmer is not ready yet. Try again in a moment.": {
+    "Quota Warmer+ is not ready yet. Try again in a moment.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer is not ready yet. Try again in a moment."
+            "value": "Quota Warmer+ is not ready yet. Try again in a moment."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer henüz hazır değil. Birazdan tekrar deneyin."
+            "value": "Quota Warmer+ henüz hazır değil. Birazdan tekrar deneyin."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 尚未就緒，請稍後再試。"
+            "value": "Quota Warmer+ 尚未就緒，請稍後再試。"
           }
         }
       }
     },
-    "QuotaWarmer lives in your menu bar and watches your Claude Code and Codex 5-hour quota windows, so you always know how much is left and when it resets.": {
+    "Quota Warmer+ lives in your menu bar and watches your Claude Code and Codex 5-hour quota windows, so you always know how much is left and when it resets.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer lives in your menu bar and watches your Claude Code and Codex 5-hour quota windows, so you always know how much is left and when it resets."
+            "value": "Quota Warmer+ lives in your menu bar and watches your Claude Code and Codex 5-hour quota windows, so you always know how much is left and when it resets."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer menü çubuğunda çalışır ve Claude Code ile Codex’in 5 saatlik kota pencerelerini izler; böylece ne kadarının kaldığını ve ne zaman sıfırlanacağını her zaman bilirsiniz."
+            "value": "Quota Warmer+ menü çubuğunda çalışır ve Claude Code ile Codex’in 5 saatlik kota pencerelerini izler; böylece ne kadarının kaldığını ve ne zaman sıfırlanacağını her zaman bilirsiniz."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 位在你的選單列，監看 Claude Code 與 Codex 的 5 小時額度時段，讓你隨時知道還剩多少、何時重置。"
+            "value": "Quota Warmer+ 位在你的選單列，監看 Claude Code 與 Codex 的 5 小時額度時段，讓你隨時知道還剩多少、何時重置。"
           }
         }
       }
     },
-    "QuotaWarmer only reads your quota here.": {
+    "Quota Warmer+ only reads your quota here.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer only reads your quota here."
+            "value": "Quota Warmer+ only reads your quota here."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer burada yalnızca kotanızı okur."
+            "value": "Quota Warmer+ burada yalnızca kotanızı okur."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 在這裡只會讀取你的額度。"
+            "value": "Quota Warmer+ 在這裡只會讀取你的額度。"
           }
         }
       }
     },
-    "QuotaWarmer saves a reading on every quota check; charts fill in over the next few hours.": {
+    "Quota Warmer+ saves a reading on every quota check; charts fill in over the next few hours.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer saves a reading on every quota check; charts fill in over the next few hours."
+            "value": "Quota Warmer+ saves a reading on every quota check; charts fill in over the next few hours."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer her kota kontrolünde bir okuma kaydeder; grafikler önümüzdeki birkaç saat içinde dolar."
+            "value": "Quota Warmer+ her kota kontrolünde bir okuma kaydeder; grafikler önümüzdeki birkaç saat içinde dolar."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 每次檢查額度都會存一筆讀數；接下來幾小時圖表會逐漸補齊。"
+            "value": "Quota Warmer+ 每次檢查額度都會存一筆讀數；接下來幾小時圖表會逐漸補齊。"
           }
         }
       }
     },
-    "QuotaWarmer sent the warmup command for %@. The next quota refresh will confirm the active 5-hour window.": {
+    "Quota Warmer+ sent the warmup command for %@. The next quota refresh will confirm the active 5-hour window.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer sent the warmup command for %@. The next quota refresh will confirm the active 5-hour window."
+            "value": "Quota Warmer+ sent the warmup command for %@. The next quota refresh will confirm the active 5-hour window."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer %@ için ısıtma komutunu gönderdi. Bir sonraki kota yenilemesi etkin 5 saatlik pencereyi doğrulayacak."
+            "value": "Quota Warmer+ %@ için ısıtma komutunu gönderdi. Bir sonraki kota yenilemesi etkin 5 saatlik pencereyi doğrulayacak."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 已為 %@ 送出預熱指令。下次更新額度時會確認 5 小時時段已啟動。"
+            "value": "Quota Warmer+ 已為 %@ 送出預熱指令。下次更新額度時會確認 5 小時時段已啟動。"
           }
         }
       }
     },
-    "QuotaWarmer uses capacity you already pay for, through the official CLI you're already signed into. It never bypasses or raises your limits, never shares or uploads your credentials, and sends nothing at all for tools left on Monitor or Off. Providers may change their APIs at any time; if automated warm-up is ever disallowed, set a tool to Monitor and QuotaWarmer keeps tracking your quota.": {
+    "Quota Warmer+ uses capacity you already pay for, through the official CLI you're already signed into. It never bypasses or raises your limits, never shares or uploads your credentials, and sends nothing at all for tools left on Monitor or Off. Providers may change their APIs at any time; if automated warm-up is ever disallowed, set a tool to Monitor and Quota Warmer+ keeps tracking your quota.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer uses capacity you already pay for, through the official CLI you're already signed into. It never bypasses or raises your limits, never shares or uploads your credentials, and sends nothing at all for tools left on Monitor or Off. Providers may change their APIs at any time; if automated warm-up is ever disallowed, set a tool to Monitor and QuotaWarmer keeps tracking your quota."
+            "value": "Quota Warmer+ uses capacity you already pay for, through the official CLI you're already signed into. It never bypasses or raises your limits, never shares or uploads your credentials, and sends nothing at all for tools left on Monitor or Off. Providers may change their APIs at any time; if automated warm-up is ever disallowed, set a tool to Monitor and Quota Warmer+ keeps tracking your quota."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer, zaten ödediğiniz kapasiteyi, zaten oturum açtığınız resmi CLI üzerinden kullanır. Limitlerinizi hiçbir zaman aşmaz veya yükseltmez, kimlik bilgilerinizi hiçbir zaman paylaşmaz veya yüklemez ve İzleme veya Kapalı’da bırakılan araçlar için hiçbir şey göndermez. Sağlayıcılar API’lerini istediği zaman değiştirebilir; otomatik ısıtmaya izin verilmediği takdirde bir aracı İzleme’ye alın; QuotaWarmer kotanızı izlemeye devam eder."
+            "value": "Quota Warmer+, zaten ödediğiniz kapasiteyi, zaten oturum açtığınız resmi CLI üzerinden kullanır. Limitlerinizi hiçbir zaman aşmaz veya yükseltmez, kimlik bilgilerinizi hiçbir zaman paylaşmaz veya yüklemez ve İzleme veya Kapalı’da bırakılan araçlar için hiçbir şey göndermez. Sağlayıcılar API’lerini istediği zaman değiştirebilir; otomatik ısıtmaya izin verilmediği takdirde bir aracı İzleme’ye alın; Quota Warmer+ kotanızı izlemeye devam eder."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 使用的是你已付費的容量，透過你已登入的官方 CLI。它絕不會繞過或提高你的限制，絕不分享或上傳你的憑證，對設為「監看」或「關閉」的工具完全不送出任何內容。服務商隨時可能變更 API；若日後不允許自動預熱，將工具設為「監看」，QuotaWarmer 仍會持續追蹤你的額度。"
+            "value": "Quota Warmer+ 使用的是你已付費的容量，透過你已登入的官方 CLI。它絕不會繞過或提高你的限制，絕不分享或上傳你的憑證，對設為「監看」或「關閉」的工具完全不送出任何內容。服務商隨時可能變更 API；若日後不允許自動預熱，將工具設為「監看」，Quota Warmer+ 仍會持續追蹤你的額度。"
           }
         }
       }
     },
-    "QuotaWarmer — left-click for stats, right-click for menu": {
+    "Quota Warmer+ — left-click for stats, right-click for menu": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer — left-click for stats, right-click for menu"
+            "value": "Quota Warmer+ — left-click for stats, right-click for menu"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer — istatistikler için sol tık, menü için sağ tık"
+            "value": "Quota Warmer+ — istatistikler için sol tık, menü için sağ tık"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer——左鍵查看統計，右鍵開啟選單"
+            "value": "Quota Warmer+——左鍵查看統計，右鍵開啟選單"
           }
         }
       }
     },
-    "QuotaWarmer — sign in %@": {
+    "Quota Warmer+ — sign in %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer — sign in %@"
+            "value": "Quota Warmer+ — sign in %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer — %@ oturumunu aç"
+            "value": "Quota Warmer+ — %@ oturumunu aç"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer——登入 %@"
+            "value": "Quota Warmer+——登入 %@"
           }
         }
       }
@@ -10671,24 +10671,24 @@
         }
       }
     },
-    "Restart QuotaWarmer in the chosen language": {
+    "Restart Quota Warmer+ in the chosen language": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restart QuotaWarmer in the chosen language"
+            "value": "Restart Quota Warmer+ in the chosen language"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer’ı seçilen dilde yeniden başlat"
+            "value": "Quota Warmer+’ı seçilen dilde yeniden başlat"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "以選擇的語言重新啟動 QuotaWarmer"
+            "value": "以選擇的語言重新啟動 Quota Warmer+"
           }
         }
       }
@@ -12255,24 +12255,24 @@
         }
       }
     },
-    "That account is no longer in QuotaWarmer.": {
+    "That account is no longer in Quota Warmer+.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That account is no longer in QuotaWarmer."
+            "value": "That account is no longer in Quota Warmer+."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hesap artık QuotaWarmer’da değil."
+            "value": "Bu hesap artık Quota Warmer+’da değil."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這個帳號已不在 QuotaWarmer 中。"
+            "value": "這個帳號已不在 Quota Warmer+ 中。"
           }
         }
       }
@@ -12783,24 +12783,24 @@
         }
       }
     },
-    "To read your quota, QuotaWarmer reads the sign-in token Claude Code and Codex already store on your Mac (Keychain or their auth files). The token is only sent to the provider's own usage endpoint. macOS may ask once for your login password when you press Refresh; background checks never show a Keychain prompt.": {
+    "To read your quota, Quota Warmer+ reads the sign-in token Claude Code and Codex already store on your Mac (Keychain or their auth files). The token is only sent to the provider's own usage endpoint. macOS may ask once for your login password when you press Refresh; background checks never show a Keychain prompt.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To read your quota, QuotaWarmer reads the sign-in token Claude Code and Codex already store on your Mac (Keychain or their auth files). The token is only sent to the provider's own usage endpoint. macOS may ask once for your login password when you press Refresh; background checks never show a Keychain prompt."
+            "value": "To read your quota, Quota Warmer+ reads the sign-in token Claude Code and Codex already store on your Mac (Keychain or their auth files). The token is only sent to the provider's own usage endpoint. macOS may ask once for your login password when you press Refresh; background checks never show a Keychain prompt."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kotanızı okumak için QuotaWarmer, Claude Code ve Codex’in Mac’inizde zaten sakladığı oturum açma belirtecini okur (Anahtar Zinciri veya kendi kimlik dosyaları). Belirteç yalnızca sağlayıcının kendi kullanım uç noktasına gönderilir. Yenile’ye bastığınızda macOS giriş parolanızı bir kez isteyebilir; arka plan kontrolleri hiçbir zaman Anahtar Zinciri istemi göstermez."
+            "value": "Kotanızı okumak için Quota Warmer+, Claude Code ve Codex’in Mac’inizde zaten sakladığı oturum açma belirtecini okur (Anahtar Zinciri veya kendi kimlik dosyaları). Belirteç yalnızca sağlayıcının kendi kullanım uç noktasına gönderilir. Yenile’ye bastığınızda macOS giriş parolanızı bir kez isteyebilir; arka plan kontrolleri hiçbir zaman Anahtar Zinciri istemi göstermez."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為了讀取你的額度，QuotaWarmer 會讀取 Claude Code 與 Codex 已存放在你 Mac 上的登入 token（鑰匙圈或它們的驗證檔）。這個 token 只會送到服務商自己的用量端點。按「重新整理」時，macOS 可能會詢問一次你的登入密碼；背景檢查絕不會跳出鑰匙圈提示。"
+            "value": "為了讀取你的額度，Quota Warmer+ 會讀取 Claude Code 與 Codex 已存放在你 Mac 上的登入 token（鑰匙圈或它們的驗證檔）。這個 token 只會送到服務商自己的用量端點。按「重新整理」時，macOS 可能會詢問一次你的登入密碼；背景檢查絕不會跳出鑰匙圈提示。"
           }
         }
       }
@@ -14543,46 +14543,46 @@
         }
       }
     },
-    "What QuotaWarmer does": {
+    "What Quota Warmer+ does": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What QuotaWarmer does"
+            "value": "What Quota Warmer+ does"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer ne yapar"
+            "value": "Quota Warmer+ ne yapar"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 做什麼"
+            "value": "Quota Warmer+ 做什麼"
           }
         }
       }
     },
-    "What QuotaWarmer has done for you, from its own event log, your quota history and the CLI's local logs on this Mac.": {
+    "What Quota Warmer+ has done for you, from its own event log, your quota history and the CLI's local logs on this Mac.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What QuotaWarmer has done for you, from its own event log, your quota history and the CLI's local logs on this Mac."
+            "value": "What Quota Warmer+ has done for you, from its own event log, your quota history and the CLI's local logs on this Mac."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer’ın sizin için neler yaptığı; kendi olay günlüğünden, kota geçmişinizden ve bu Mac’teki CLI’nin yerel günlüklerinden."
+            "value": "Quota Warmer+’ın sizin için neler yaptığı; kendi olay günlüğünden, kota geçmişinizden ve bu Mac’teki CLI’nin yerel günlüklerinden."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "QuotaWarmer 為你做了什麼，依據它自己的事件記錄、你的額度紀錄，以及這台 Mac 上 CLI 的本機記錄。"
+            "value": "Quota Warmer+ 為你做了什麼，依據它自己的事件記錄、你的額度紀錄，以及這台 Mac 上 CLI 的本機記錄。"
           }
         }
       }
@@ -14917,24 +14917,24 @@
         }
       }
     },
-    "You're using capacity you already pay for, through the official CLI you already use. Providers may change their APIs at any time; if automated warm-up is ever disallowed, switch any tool to Monitor and QuotaWarmer keeps tracking your quota.": {
+    "You're using capacity you already pay for, through the official CLI you already use. Providers may change their APIs at any time; if automated warm-up is ever disallowed, switch any tool to Monitor and Quota Warmer+ keeps tracking your quota.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You're using capacity you already pay for, through the official CLI you already use. Providers may change their APIs at any time; if automated warm-up is ever disallowed, switch any tool to Monitor and QuotaWarmer keeps tracking your quota."
+            "value": "You're using capacity you already pay for, through the official CLI you already use. Providers may change their APIs at any time; if automated warm-up is ever disallowed, switch any tool to Monitor and Quota Warmer+ keeps tracking your quota."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaten ödediğiniz kapasiteyi, zaten kullandığınız resmi CLI üzerinden kullanıyorsunuz. Sağlayıcılar API’lerini istediği zaman değiştirebilir; otomatik ısıtmaya izin verilmediğinde herhangi bir aracı İzleme’ye alın; QuotaWarmer kotanızı izlemeye devam eder."
+            "value": "Zaten ödediğiniz kapasiteyi, zaten kullandığınız resmi CLI üzerinden kullanıyorsunuz. Sağlayıcılar API’lerini istediği zaman değiştirebilir; otomatik ısıtmaya izin verilmediğinde herhangi bir aracı İzleme’ye alın; Quota Warmer+ kotanızı izlemeye devam eder."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你使用的是自己已付費的容量，透過你已在使用的官方 CLI。服務商隨時可能變更 API；若日後不允許自動預熱，把任何工具切換為「監看」，QuotaWarmer 仍會持續追蹤你的額度。"
+            "value": "你使用的是自己已付費的容量，透過你已在使用的官方 CLI。服務商隨時可能變更 API；若日後不允許自動預熱，把任何工具切換為「監看」，Quota Warmer+ 仍會持續追蹤你的額度。"
           }
         }
       }

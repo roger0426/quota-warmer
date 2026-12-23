@@ -358,7 +358,7 @@ private struct HistoryContent: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(DS.C.text)
                 Text(anyMonitored
-                     ? "QuotaWarmer saves a reading on every quota check; charts fill in over the next few hours."
+                     ? "Quota Warmer+ saves a reading on every quota check; charts fill in over the next few hours."
                      : "Monitoring is Off. Switch an account to Monitor to start recording quota history.")
                     .font(.system(size: 10.5))
                     .foregroundStyle(DS.C.textMuted)
@@ -890,13 +890,13 @@ private struct HistoryContent: View {
     static func usageInfo(combined: Bool, session: Bool = true) -> LocalizedStringKey {
         switch (session, combined) {
         case (true, false):
-            return "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
+            return "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
         case (true, true):
-            return "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
+            return "How much of the quota was used over time. The solid line is the 5-hour window — it drops back to 0 when the window resets; the dashed line is the weekly quota. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
         case (false, false):
-            return "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
+            return "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours."
         case (false, true):
-            return "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times QuotaWarmer wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
+            return "How much of the weekly quota was used over time. Over 30 days the 5-hour line resets too often to read, so see the chart below for each window's peak. Gaps are times Quota Warmer+ wasn't checking (Mac asleep or app closed); a faint dotted line bridges the weekly quota across gaps of up to 12 hours. Each account has its own color."
         }
     }
 

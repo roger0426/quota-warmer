@@ -114,7 +114,7 @@ struct SettingsTabView: View {
                                         .foregroundStyle(DS.C.onInk)
                                 }
                                 .buttonStyle(PressableButtonStyle())
-                                .help("Restart QuotaWarmer in the chosen language")
+                                .help("Restart Quota Warmer+ in the chosen language")
                             }
                         }
                     }
@@ -330,7 +330,7 @@ struct SettingsTabView: View {
 
                 group("HOW IT WORKS", in: .privacy) {
                     transparencyRow(
-                        "What QuotaWarmer does",
+                        "What Quota Warmer+ does",
                         "It watches your own Claude Code and Codex quota windows. Only for tools you switch to Auto-warm, it sends a single minimal \"hi\" through the CLI you're already logged into, the moment a fresh window opens."
                     )
                     Divider().background(DS.C.border).padding(.leading, 36)
@@ -341,7 +341,7 @@ struct SettingsTabView: View {
                     Divider().background(DS.C.border).padding(.leading, 36)
                     transparencyRow(
                         "Is this allowed?",
-                        "You're using capacity you already pay for, through the official CLI you already use. Providers may change their APIs at any time; if automated warm-up is ever disallowed, switch any tool to Monitor and QuotaWarmer keeps tracking your quota."
+                        "You're using capacity you already pay for, through the official CLI you already use. Providers may change their APIs at any time; if automated warm-up is ever disallowed, switch any tool to Monitor and Quota Warmer+ keeps tracking your quota."
                     )
                 }
 
@@ -363,7 +363,7 @@ struct SettingsTabView: View {
                             .font(.system(size: 18))
                             .foregroundStyle(DS.C.accent(.claude))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("QuotaWarmer")
+                            Text("Quota Warmer+")
                                 .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(DS.C.text)
                             Text("Version \(appVersion)  ·  macOS 14+")
                                 .font(.system(size: 10)).foregroundStyle(DS.C.textMuted)
@@ -416,7 +416,7 @@ struct SettingsTabView: View {
                     Button(action: { NSApplication.shared.terminate(nil) }) {
                         HStack(spacing: 6) {
                             Image(systemName: "xmark.circle").font(.system(size: 11))
-                            Text("Quit QuotaWarmer").font(.system(size: 11))
+                            Text("Quit Quota Warmer+").font(.system(size: 11))
                         }
                         .foregroundStyle(DS.C.red)
                         .frame(maxWidth: .infinity, alignment: .leading)

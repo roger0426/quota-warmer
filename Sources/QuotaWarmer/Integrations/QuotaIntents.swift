@@ -113,8 +113,8 @@ enum IntegrationIntentError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .appNotReady: return "QuotaWarmer is not ready yet. Try again in a moment."
-        case .unknownAccount: return "That account is no longer in QuotaWarmer."
+        case .appNotReady: return "Quota Warmer+ is not ready yet. Try again in a moment."
+        case .unknownAccount: return "That account is no longer in Quota Warmer+."
         }
     }
 }

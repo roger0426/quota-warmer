@@ -46,7 +46,7 @@ enum DiagnosticsExport {
     ) -> String {
         let iso = ISO8601DateFormatter()
         var out: [String] = []
-        out.append("QuotaWarmer diagnostics")
+        out.append("Quota Warmer+ diagnostics")
         out.append("Generated: \(iso.string(from: now))")
         out.append("App version: \(appVersion)")
         out.append("macOS: \(macOSVersion)")

@@ -503,7 +503,7 @@ struct QuotaWidgetView: View {
                 VStack(spacing: 4) {
                     Image(systemName: "gauge.with.dots.needle.33percent")
                         .font(.system(size: 20))
-                    Text("Open QuotaWarmer")
+                    Text("Open Quota Warmer+")
                         .font(.system(size: 11, weight: .medium))
                         .multilineTextAlignment(.center)
                 }

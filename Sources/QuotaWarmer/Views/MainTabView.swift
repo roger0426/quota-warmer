@@ -17,7 +17,7 @@ struct MainTabView: View {
                         .transition(.opacity)
                 }
                 VStack(alignment: .leading, spacing: DS.Page.spacing) {
-                    PanelHeader(title: "QuotaWarmer") { automationControl }
+                    PanelHeader(title: "Quota Warmer+") { automationControl }
                     if let warning = appState.watcherStatusText { watcherWarning(warning) }
                     providerList
                         .zIndex(2)   // a card's hover bubble draws over the header above it
@@ -42,7 +42,7 @@ struct MainTabView: View {
                 .font(.system(size: 11.5, weight: .semibold))
         }
         .foregroundStyle(DS.C.yellow)
-        .help("QuotaWarmer hasn't completed a quota check recently — it may be offline or blocked.")
+        .help("Quota Warmer+ hasn't completed a quota check recently — it may be offline or blocked.")
     }
 
     private var automationControl: some View {

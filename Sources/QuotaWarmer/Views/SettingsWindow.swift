@@ -123,7 +123,7 @@ final class SettingsWindowController {
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.title = String(localized: "QuotaWarmer Settings")
+        window.title = String(localized: "Quota Warmer+ Settings")
         window.isReleasedWhenClosed = false
         window.setContentSize(NSSize(width: 680, height: 560))
         window.setFrameAutosaveName("QuotaWarmerSettingsWindow")

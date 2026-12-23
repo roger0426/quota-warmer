@@ -18,7 +18,7 @@ enum WarmupError: LocalizedError {
         case .invalidModel(let model, let detail):
             return "Warm-up model \(model) was rejected: \(detail)"
         case .noValidModel(let models):
-            return "No warm-up model was accepted (tried \(models.joined(separator: ", "))). Update the CLI; QuotaWarmer picks up a new model list automatically."
+            return "No warm-up model was accepted (tried \(models.joined(separator: ", "))). Update the CLI; Quota Warmer+ picks up a new model list automatically."
         case .exitCode(let code, let detail):
             return detail.isEmpty
                 ? "Process exited with code \(code)"

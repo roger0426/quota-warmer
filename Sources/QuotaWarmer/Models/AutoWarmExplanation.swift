@@ -68,7 +68,7 @@ struct AutoWarmExplanation: Equatable {
                         subtle: true)
         case .monitor:
             return make(.neutral, String(localized: "Monitor mode — warm-ups are never sent", locale: locale),
-                        String(localized: "QuotaWarmer only reads your quota here.", locale: locale),
+                        String(localized: "Quota Warmer+ only reads your quota here.", locale: locale),
                         action: String(localized: "Switch to Auto-warm to open fresh windows automatically.", locale: locale),
                         subtle: true)
         case .autoWarm:

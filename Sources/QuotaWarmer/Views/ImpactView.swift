@@ -129,7 +129,7 @@ struct ImpactView: View {
         let claims = report.claims
         return HStack(spacing: 8) {
             tile("Claimed", value: "\(claims.claimed)",
-                 info: "5-hour windows QuotaWarmer opened for you and the live quota confirmed. Missed or failed warm-ups are not counted.")
+                 info: "5-hour windows Quota Warmer+ opened for you and the live quota confirmed. Missed or failed warm-ups are not counted.")
             tile("Success", value: claims.successRate.map(Self.percent) ?? "–",
                  info: "Confirmed windows out of every warm-up that finished (confirmed, missed or failed).")
             tile("Head start", value: report.headStart.total > 0 ? Self.duration(report.headStart.total) : "–",
@@ -261,7 +261,7 @@ struct ImpactView: View {
 
     // MARK: - Text
 
-    static let overviewInfo: LocalizedStringKey = "What QuotaWarmer has done for you, from its own event log, your quota history and the CLI's local logs on this Mac."
+    static let overviewInfo: LocalizedStringKey = "What Quota Warmer+ has done for you, from its own event log, your quota history and the CLI's local logs on this Mac."
     static let headStartInfo: LocalizedStringKey = "How much earlier your windows reset than if each had started at your first real use. A warm-up opens the window before you work, so the quota refreshes sooner. Measured from the window's start to your first local CLI activity, at most one full window per claim."
 
     static func percent(_ fraction: Double) -> String { "\(Int((fraction * 100).rounded()))%" }

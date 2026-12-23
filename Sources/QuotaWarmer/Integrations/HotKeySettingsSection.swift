@@ -15,7 +15,7 @@ struct HotKeySettingsSection: View {
         VStack(spacing: 0) {
             line(icon: "keyboard", title: "Global Hotkey",
                  subtitle: hotKey.registrationFailed ? "Unavailable — already used by another app"
-                     : (enabled && spec.isValid ? "\(spec.display) opens QuotaWarmer" : "Open the popover from anywhere")) {
+                     : (enabled && spec.isValid ? "\(spec.display) opens Quota Warmer+" : "Open the popover from anywhere")) {
                 Toggle(isOn: $enabled) { Text("Global hotkey") }
                     .labelsHidden()
                     .toggleStyle(.switch).scaleEffect(0.75).tint(DS.C.green)

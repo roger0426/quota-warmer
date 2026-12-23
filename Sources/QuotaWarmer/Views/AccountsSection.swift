@@ -506,12 +506,12 @@ enum AccountLogin {
         let script = """
         #!/bin/zsh -l
         clear
-        echo "\(String(localized: "QuotaWarmer — sign in \(tool.displayName)"))"
-        echo "\(String(localized: "Log in with the account you want QuotaWarmer to watch here."))"
+        echo "\(String(localized: "Quota Warmer+ — sign in \(tool.displayName)"))"
+        echo "\(String(localized: "Log in with the account you want Quota Warmer+ to watch here."))"
         echo
         \(tool.loginCommand)
         echo
-        echo "\(String(localized: "Done. QuotaWarmer will pick this account up on its next check (or press Refresh)."))"
+        echo "\(String(localized: "Done. Quota Warmer+ will pick this account up on its next check (or press Refresh)."))"
         echo "\(String(localized: "To use this account yourself, add to ~/.zshrc:"))"
         echo
         echo \(ProviderID.shellQuoted("  " + cliAlias(for: tool)))

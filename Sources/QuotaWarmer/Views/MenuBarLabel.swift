@@ -31,9 +31,9 @@ enum MenuBarStatus {
         guard !items.isEmpty else {
             let summary = isHealthy(appState)
                 ? String(localized: "all healthy") : String(localized: "needs attention")
-            return "QuotaWarmer, \(summary)"
+            return "Quota Warmer+, \(summary)"
         }
-        return "QuotaWarmer, " + items.map(\.spoken).joined(separator: "; ")
+        return "Quota Warmer+, " + items.map(\.spoken).joined(separator: "; ")
     }
 
     private static func isHealthy(_ appState: AppState) -> Bool {

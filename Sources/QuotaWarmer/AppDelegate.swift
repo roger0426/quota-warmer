@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.action = #selector(statusItemClicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.imagePosition = .imageOnly
-            button.toolTip = String(localized: "QuotaWarmer — left-click for stats, right-click for menu")
+            button.toolTip = String(localized: "Quota Warmer+ — left-click for stats, right-click for menu")
         }
         statusItem = item
         refreshButtonImage()
@@ -238,7 +238,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(debug)
 
         menu.addItem(.separator())
-        menu.addItem(makeItem(String(localized: "About QuotaWarmer"), #selector(showAbout)))
+        menu.addItem(makeItem(String(localized: "About Quota Warmer+"), #selector(showAbout)))
         menu.addItem(makeItem(String(localized: "Quit"), #selector(quit), key: "q"))
 
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 6), in: button)

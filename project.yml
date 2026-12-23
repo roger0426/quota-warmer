@@ -48,7 +48,7 @@ targets:
             CFBundleURLSchemes:
               - quotawarmer
         NSHumanReadableCopyright: ""
-        NSUserNotificationUsageDescription: "QuotaWarmer sends alerts when your 5h quota window is about to reset."
+        NSUserNotificationUsageDescription: "Quota Warmer+ sends alerts when your 5h quota window is about to reset."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.roger0426.quotawarmer

@@ -18,7 +18,7 @@ class NotificationManager {
 
         let content = UNMutableNotificationContent()
         content.title = String(localized: "\(tool.displayName) — Window Expiring Soon")
-        content.body  = String(localized: "30 minutes left in your 5h quota window. QuotaWarmer will auto-trigger at reset.")
+        content.body  = String(localized: "30 minutes left in your 5h quota window. Quota Warmer+ will auto-trigger at reset.")
         content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(
@@ -32,8 +32,8 @@ class NotificationManager {
     func notifyWarmupCommandSent(tool: ProviderID) {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "\(tool.displayName) 5h Window Warmup Sent")
-        content.subtitle = "QuotaWarmer"
-        content.body = String(localized: "QuotaWarmer sent the warmup command for \(tool.displayName). The next quota refresh will confirm the active 5-hour window.")
+        content.subtitle = "Quota Warmer+"
+        content.body = String(localized: "Quota Warmer+ sent the warmup command for \(tool.displayName). The next quota refresh will confirm the active 5-hour window.")
         content.sound = .default
         if let attachment = brandedAttachment(for: tool) {
             content.attachments = [attachment]
